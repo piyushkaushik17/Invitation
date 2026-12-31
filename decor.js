@@ -39,7 +39,6 @@ const bouquet=place(15,19,1.8,sprig,53)+place(23,32,1.7,sprig,112)+place(155,19,
   [[20,15,1.3],[89,58,.98],[35,105,.78],[163,19,.8],[232,20,.51],[6,167,.6],[305,5,.36]].map(([x,y,s],i)=>place(x,y,s,flower(i%3===0),i*33)).join('')+
   [[56,46],[140,65],[43,150],[196,54],[260,17],[14,211],[108,5],[123,92]].map(([x,y],i)=>place(x,y,.84+i%3*.15,jasmine)).join('');
 byId('garlands').innerHTML=art('0 0 375 355',strings+bouquet,'left')+art('0 0 375 355',strings+bouquet,'right');
-byId('flowers').innerHTML=art('0 0 375 250',bouquet,'left')+art('0 0 375 250',bouquet,'right');
 
 function pavilion(w,h,windows) {
   const pitch=w/windows;
@@ -76,11 +75,6 @@ for(const name of document.querySelectorAll('.calligraphy')){
     <text x="50%" y="81" text-anchor="middle">${word}</text>
     <path class="flourish" pathLength="1" d="M12 98Q${width*.4} 80 ${width*.76} 101Q${width} 110 ${width-7} 95Q${width-13} 86 ${width-29} 99Q${width-37} 109 ${width-14} 111"/>
     <path class="pen-star" d="M0 -11Q1 0 9 0Q1 1 0 11Q-1 1 -9 0Q-1 0 0 -11"/>`);
-}
-for(const name of document.querySelectorAll('.family h2')){
-  const label=name.textContent;
-  name.setAttribute('aria-label',label);
-  name.innerHTML=[...label].map((c,i)=>`<span aria-hidden="true" style="--n:${i}">${c===' '?'&nbsp;':c}</span>`).join('');
 }
 const complexion='#f1b487';
 const smile=shape('M-27 -2Q-27 -32 1 -31Q28 -32 27 0Q26 29 0 30Q-27 28 -27 -2',complexion)+
@@ -150,11 +144,12 @@ const lace=art('-160 -160 320 320',repeat(32,i=>group(`rotate(${i*11.25})`,
   line('M0 -80Q-24 -110 0 -147Q24 -110 0 -80M0 -95Q-11 -113 0 -133Q11 -113 0 -95',gold,1.2)+
   dot(0,-152,2.3,gold)+dot(0,-119,2,gold)))+
   [81,86,98,139].map(r=>`<circle r="${r}" fill="none" stroke="${gold}"/>`).join(''));
-byId('mandala').innerHTML=lace;
 byId('seal').innerHTML=lace;
 const marigoldArt=repeat(10,j=>group(`rotate(${36*j})`,dot(0,6,4.3,j%2?'#e89724':'#f7b841')))+dot(0,0,5,'#d37122');
 document.querySelector('defs').insertAdjacentHTML('beforeend',`<g id="marigold">${marigoldArt}</g>`);
 const marigold='<use href="#marigold"/>';
+byId('mandala').innerHTML=lace+art('-160 -160 320 320',repeat(30,i=>group(`rotate(${i*12}) translate(0 -139)`,
+  `<g class="rosette" style="--wait:${.25+Math.abs(i-15)*.045}s">${place(0,0,i%5?.95:1.25,i%5?marigold:jasmine)}</g>`)),'ring');
 const cosmos=repeat(8,i=>group(`rotate(${i*45})`,
   shape('M0 0Q-19 -40 0 -38Q19 -40 0 0',i%2?'#bd84b6':'#d6a5ce')+line('M0 -8V-30','#f6dae6',1.7)))+dot(0,0,9,'#f1b556');
 const blooms=[flower(false),place(0,0,2.85,jasmine),place(0,0,4,marigold),flower(true),cosmos];
@@ -170,11 +165,7 @@ byId('shower').innerHTML=repeat(32,i=>{
 });
 byId('diya').innerHTML=laganArt;
 byId('disco').innerHTML=`<div class="pendulum"><div class="halo"></div>${discoArt}</div>`;
-const swag=repeat(29,i=>place(i*7,Math.sin(i*Math.PI/28)*46+8,.71,i%5===0?jasmine:marigold));
 const chain=h=>line(`M0 0V${h}`,gold,1)+repeat(Math.floor(h/10),i=>dot(0,i*10,2,gold))+place(0,h,.52,bell);
-byId('toran').innerHTML=art('0 0 392 158',place(0,0,1,swag)+place(196,0,1,swag)+
-  [17,50,97,196,295,342,375].map((x,i)=>group(`translate(${x} ${[19,42,52,8,52,42,19][i]})`,
-    `<g class="swing" style="animation-delay:-${i*.47}s">${chain([109,61,28,29,28,61,109][i])}</g>`)).join(''));
 byId('strings').innerHTML=art('0 0 400 180',repeat(4,i=>{
   const y=i*18;
   return line(`M-10 ${y}Q200 ${220-y*1.5} 410 ${y}`,i%2?'#be8456':'#bb8fa2',1)+

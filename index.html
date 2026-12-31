@@ -6,11 +6,13 @@
   <meta name="theme-color" content="#fffcf5">
   <title>Piyush and Samridhi</title>
   <link rel="preload" href="assets/script.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/palace-lake.svg" as="image">
-  <link rel="stylesheet" href="invite.css?v=5.2">
-  <link rel="stylesheet" href="story.css?v=5.3">
+  <link rel="preload" href="assets/temple.svg" as="image">
+  <link rel="preload" href="assets/palace.svg" as="image">
+  <link rel="stylesheet" href="invite.css">
+  <link rel="stylesheet" href="story.css">
   <script defer src="decor.js"></script>
-  <script defer src="invite.js?v=5.3"></script>
+  <script defer src="invite.js"></script>
+  <script defer src="story.js"></script>
 </head>
 <body>
   <audio id="score" autoplay loop preload="auto" src="assets/ishq-sufiana.m4a"></audio>
@@ -52,9 +54,16 @@
       </symbol>
     </defs>
   </svg>
+    <!-- Each layer grows on its own as the guest walks towards the temple. -->
     <div id="landscape" aria-hidden="true">
-      <img id="lake" src="assets/palace-lake.svg" alt="" width="1080" height="720">
-      <div id="aura"></div>
+      <div id="tints"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div id="sun"></div>
+      <img id="hills" src="assets/hills.svg" alt="">
+      <div id="waters"><img src="assets/water.svg" alt=""></div>
+      <div id="temple" class="building"><img src="assets/temple.svg" alt=""><img class="mirror" src="assets/temple.svg" alt=""></div>
+      <div id="palaceLeft" class="building"><img src="assets/palace.svg" alt=""><img class="mirror" src="assets/palace.svg" alt=""></div>
+      <div id="palaceRight" class="building"><img src="assets/palace.svg" alt=""><img class="mirror" src="assets/palace.svg" alt=""></div>
+      <div id="mist"></div>
     </div>
     <div id="petals" aria-hidden="true"></div>
     <header>
@@ -87,68 +96,90 @@
           </button>
         </div>
       </section>
-    <nav id="celebrations" aria-label="Celebration timeline" hidden>
-      <div class="thread" aria-hidden="true"><i id="traced"></i></div>
-    </nav>
-    <div id="story" role="region" tabindex="0" aria-label="Wedding invitation. Swipe up for the next section." inert>
-      <div id="track">
+    <div id="story" role="region" tabindex="0" aria-label="Wedding invitation. Swipe up or use the arrow keys for the next scene." inert>
       <div id="stage">
-      <section class="family" tabindex="-1" aria-label="Our families">
-        <div id="couple" role="img" aria-label="Piyush in an ivory sherwani and Samridhi in a red lehenga, holding hands"></div>
-        <p class="eyebrow">With the blessings of</p>
-        <p class="elders"><span>Smt. Bimla Devi</span> &amp; <span>Sh. Shyam Lal Kaushik</span></p>
-        <p class="wish">Our families invite you to share in the joy of our wedding.</p>
-        <h2>Piyush Kaushik</h2>
-        <p class="parents">Son of<br><span>Smt. Urmila Kaushik</span> &amp; <span>Sh. Satish Kumar Kaushik</span></p>
-        <div class="amp">&amp;</div>
-        <h2>Samridhi Sharma</h2>
-        <p class="parents">Daughter of<br><span>Smt. Poonam Sharma</span> &amp; <span>Sh. Rajneesh Sharma</span></p>
-        <div class="counter">
-          <p class="eyebrow" id="until">Until our wedding day</p>
+      <section class="scene family" aria-label="Our families">
+        <div class="half">
+          <div id="couple" class="art" role="img" aria-label="Piyush in an ivory sherwani and Samridhi in a red lehenga, holding hands"></div>
+          <p class="eyebrow" data-fx="focus" style="--at:.5s">With the blessings of</p>
+          <p class="elders" data-fx="bloom" style="--at:.65s"><span>Smt. Bimla Devi</span> &amp; <span>Sh. Shyam Lal Kaushik</span></p>
+          <p class="wish" data-fx="bloom" style="--at:.95s">Our families invite you to share<br>in the joy of our wedding.</p>
+        </div>
+        <div class="half">
+          <h2 data-fx="reunite" data-hero style="--at:.45s;--side:-1">Piyush Kaushik</h2>
+          <p class="parents" data-fx="bloom" style="--at:1.2s">Son of<br><span>Smt. Urmila Kaushik</span> &amp; <span>Sh. Satish Kumar Kaushik</span></p>
+          <div class="amp" data-fx="unfold" style="--at:1.05s"><b>&amp;</b></div>
+          <h2 data-fx="reunite" data-hero style="--at:.6s;--side:1">Samridhi Sharma</h2>
+          <p class="parents" data-fx="bloom" style="--at:1.4s">Daughter of<br><span>Smt. Poonam Sharma</span> &amp; <span>Sh. Rajneesh Sharma</span></p>
+        </div>
+      </section>
+      <section class="scene countdown" aria-label="Countdown and celebrations">
+        <div class="half">
+          <div class="crest" data-fx="unfold" style="--at:0s"><svg aria-hidden="true"><use href="#lotus"/></svg></div>
+          <p class="eyebrow" id="until" data-fx="focus" style="--at:.2s">Until our wedding day</p>
           <div id="time" role="timer" aria-live="off"></div>
+          <button class="save secondary" data-fx="lift" style="--at:1.1s"><svg aria-hidden="true"><use href="#calendar"/></svg>Save the dates</button>
         </div>
-        <button class="save secondary"><svg><use href="#calendar"/></svg>Save the dates</button>
-      </section>
-      <div id="timeline">
-      <section class="lagan" aria-label="Lagan">
-        <div class="ceremony" aria-hidden="true">
-          <div id="toran"></div>
-          <div class="sunrise"><div class="lamp-scene"><div id="mandala"></div><div id="diya"></div></div></div>
+        <div class="half">
+          <h2 class="title" data-fx="write" data-hero style="--at:.4s">Our celebrations</h2>
+          <div class="slot wide"></div>
         </div>
-        <h2>Lagan</h2>
-        <p class="verse">A lamp is lit, a blessing given.<br>Our two families become one.</p>
-        <div class="agenda" data-event="0"></div>
       </section>
-      <section class="sangeet" aria-label="Sangeet">
-        <div class="dance-floor" aria-hidden="true">
-          <div id="lights"></div>
-          <div id="strings"></div>
-          <div id="disco"></div>
-          <div id="toast"></div>
+      <section class="scene lagan" aria-label="Lagan">
+        <div class="half">
+          <div class="art lamp-scene" aria-hidden="true"><div id="mandala"></div><div id="diya"></div></div>
+          <h2 class="title" data-fx="write" data-hero style="--at:.4s">Lagan</h2>
+          <div class="when" data-event="0"></div>
         </div>
-        <h2>Sangeet</h2>
-        <p class="verse">A night of music beneath the stars,<br>in the company of those we love.</p>
-        <div class="agenda" data-event="1"></div>
-      </section>
-      <section class="wedding" aria-label="Wedding">
-        <div id="mandap" aria-hidden="true"></div>
-        <h2>The Wedding</h2>
-        <p class="verse">Our lifetime together begins today.</p>
-        <div class="agenda" data-event="2"></div>
-      </section>
-      </div>
-      <footer tabindex="-1">
-        <div class="crest"><svg><use href="#lotus"/></svg></div>
-        <p class="verse">Of all the memories we’ll carry home,<br>the dearest will be of you beside us.</p>
-        <p class="eyebrow">With love</p>
-        <p class="signature">Piyush &amp; Samridhi</p>
-        <div class="closing-actions">
-          <button id="toTop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14M12 21V8m-6 6 6-6 6 6"/></svg>Back to top</button>
-          <button id="replay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6"/><path d="M10 9l5 3-5 3Z" fill="currentColor"/></svg>Replay opening</button>
+        <div class="half">
+          <p class="verse" data-fx="bloom" style="--at:.75s">A lamp is lit, a blessing given.<br>Our two families become one.</p>
+          <div class="agenda" data-event="0"></div>
         </div>
-        <div id="flowers" aria-hidden="true"></div>
-      </footer>
-      </div>
+      </section>
+      <section class="scene sangeet" aria-label="Sangeet">
+        <div class="half">
+          <div class="art dance-floor" aria-hidden="true">
+            <div id="lights"></div><div id="strings"></div><div id="disco"></div><div id="toast"></div>
+          </div>
+          <h2 class="title" data-fx="write" data-hero style="--at:.4s">Sangeet</h2>
+          <div class="when" data-event="1"></div>
+        </div>
+        <div class="half">
+          <p class="verse" data-fx="bloom" style="--at:.75s">A night of music beneath the stars,<br>in the company of those we love.</p>
+          <div class="agenda" data-event="1"></div>
+        </div>
+      </section>
+      <section class="scene wedding" aria-label="Wedding">
+        <div class="half">
+          <div id="mandap" class="art" aria-hidden="true"></div>
+          <h2 class="title" data-fx="write" data-hero style="--at:.4s">The Wedding</h2>
+          <div class="when" data-event="2"></div>
+        </div>
+        <div class="half">
+          <p class="verse" data-fx="bloom" style="--at:.75s">Our lifetime together begins today.</p>
+          <div class="agenda" data-event="2"></div>
+        </div>
+      </section>
+      <section class="scene closing" aria-label="With love">
+        <div class="half">
+          <p class="verse" data-fx="bloom" style="--at:.2s">Of all the memories we’ll carry home,<br>the dearest will be of you beside us.</p>
+          <div class="slot" data-mark="♥"></div>
+        </div>
+        <div class="half">
+          <p class="eyebrow" data-fx="focus" style="--at:.7s">With love</p>
+          <p class="title signature" data-fx="write" data-hero style="--at:.45s">Piyush &amp; Samridhi</p>
+          <div class="closing-actions" data-fx="lift" style="--at:1.3s">
+            <button id="toTop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14M12 21V8m-6 6 6-6 6 6"/></svg>Back to start</button>
+            <button id="replay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6"/><path d="M10 9l5 3-5 3Z" fill="currentColor"/></svg>Replay opening</button>
+          </div>
+        </div>
+      </section>
+      <nav id="thread" aria-label="Wedding timeline">
+        <svg aria-hidden="true"><path class="pearls"/><path class="travelled"/><path class="travelled beads"/><path class="comet" d="M0 -9Q.8 -.8 9 0Q.8 .8 0 9Q-.8 .8 -9 0Q-.8 -.8 0 -9Z"/></svg>
+      </nav>
+      <div id="glow" aria-hidden="true"></div>
+      <canvas id="dust" aria-hidden="true"></canvas>
+      <button id="next" aria-label="Next scene"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/><path d="M5 21l7-7 7 7"/></svg></button>
       </div>
     </div>
     <div id="veil" aria-hidden="true">

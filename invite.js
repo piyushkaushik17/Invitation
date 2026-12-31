@@ -1,8 +1,8 @@
 const western={venue:'Western Court',address:'Sector-10, Panchkula',map:'https://maps.app.goo.gl/9LyD218fkaKQqrtW8'};
 const events=[
-  {...western,name:'Lagan',day:'Monday, 8 February 2027',times:[['Lagan','12 Noon'],['Lunch','1:30 PM']],start:'20270208T120000',end:'20270208T133000'},
-  {...western,name:'Sangeet',day:'Monday, 8 February 2027',times:[['Sangeet','8:00 PM'],['Dinner','9:00 PM']],start:'20270208T200000',end:'20270208T210000'},
-  {venue:'Palms Banquet',address:'Chandigarh-Ambala Highway, Zirakpur',map:'https://maps.app.goo.gl/EHDLxPXcGnERqJuP9',name:'Wedding',day:'Tuesday, 9 February 2027',times:[['Sehra Bandi','3:00 PM'],['Departure of Barat','6:00 PM']],start:'20270209T150000',end:'20270209T180000'}
+  {...western,name:'Lagan',mark:'08',moment:'At noon',day:'Monday, 8 February 2027',times:[['Lagan','12 Noon'],['Lunch','1:30 PM']],start:'20270208T120000',end:'20270208T133000'},
+  {...western,name:'Sangeet',mark:'☾',moment:'In the evening',day:'Monday, 8 February 2027',times:[['Sangeet','8:00 PM'],['Dinner','9:00 PM']],start:'20270208T200000',end:'20270208T210000'},
+  {venue:'Palms Banquet',address:'Chandigarh-Ambala Highway, Zirakpur',map:'https://maps.app.goo.gl/EHDLxPXcGnERqJuP9',name:'Wedding',mark:'09',moment:'Wedding day',day:'Tuesday, 9 February 2027',times:[['Sehra Bandi','3:00 PM'],['Departure of Barat','6:00 PM']],start:'20270209T150000',end:'20270209T180000'}
 ];
 const icon=id=>`<svg aria-hidden="true"><use href="#${id}"/></svg>`;
 const main=byId('invite'), story=byId('story');
@@ -10,81 +10,17 @@ const dates=byId('dates');
 const score=byId('score'), music=byId('music');
 let sound=true, opening=false;
 
-const track=byId('track');
-const stops=[...story.querySelectorAll('section,footer')];
-const gentle=matchMedia('(prefers-reduced-motion:reduce)');
-const journey=byId('celebrations'),traced=byId('traced');
-const lake=byId('lake'),aura=byId('aura');
-const beads=stops.map((scene,i)=>{
-  const event=events[i-1];
-  const button=document.createElement('button');
-  button.title=event?.name??(i?'With love':'Our families');
-  button.setAttribute('aria-label',event?`${event.name}, ${event.day}, ${event.times[0][1]}`:button.title);
-  button.onclick=()=>travelTo(scene);
-  journey.append(button);
-  return button;
-});
-let displayed=0,lastFrame=0;
-let stepHeight=0,active=0,reader=false,frame=0;
-const markers=stops.map(()=>{
-  const marker=document.createElement('span');
-  marker.className='snap-point';
-  marker.setAttribute('aria-hidden','true');
-  track.append(marker);
-  return marker;
-});
-// Some mobile browsers jump immediately for scrollTo({behavior:'smooth'}).
-// Ease button trips only; never write the scroll position during a swipe.
-let shortcutFrame=0,trip=null;
-function cancelShortcut(){
-  if(!shortcutFrame)return;
-  cancelAnimationFrame(shortcutFrame);
-  shortcutFrame=0;
-  trip=null;
-  story.classList.remove('jumping');
-  requestPaint();
-}
-for(const event of ['pointerdown','wheel','keydown']){
-  story.addEventListener(event,cancelShortcut,{passive:true});
-}
-function travelTo(target){
-  cancelShortcut();
-  const from=story.scrollTop;
-  const destination=stops.indexOf(target);
-  const distance=(reader?target.offsetTop:destination*stepHeight)-from;
-  if(Math.abs(distance)<1){
-    story.scrollTop=from+distance;
-    target.focus({preventScroll:true});
-    return;
-  }
-  // Jump directly to a marker without playing every intervening event.
-  if(!reader&&Math.abs(destination-active)>1)trip={start:active,end:destination};
-  const duration=Math.min(1050,610+Math.abs(distance)*.19);
-  const start=performance.now();
-  story.classList.add('jumping');
-  function move(now){
-    const t=clamp((now-start)/duration);
-    story.scrollTop=from+distance*ease(t);
-    if(t<1)shortcutFrame=requestAnimationFrame(move);
-    else cancelShortcut();
-  }
-  shortcutFrame=requestAnimationFrame(move);
-}
-
 for(const [i,e] of events.entries()){
-  const agenda=document.querySelector(`[data-event="${i}"]`);
+  const agenda=document.querySelector(`.agenda[data-event="${i}"]`);
   const [weekday,date]=e.day.split(', ');
-  const target=agenda.parentElement;
-  target.tabIndex=-1;
-  agenda.parentElement.insertAdjacentHTML('afterbegin',`<div class="milestone">
-    <p class="hour">${['At noon','In the evening','Wedding day'][i]}</p>
-    <p class="day">${weekday} · ${date}</p>
-  </div>`);
+  document.querySelector(`.when[data-event="${i}"]`).innerHTML=`<div class="slot" data-mark="${e.mark}"></div>
+    <p class="day" data-fx="focus" style="--at:.6s">${weekday} · ${date}</p>
+    <p class="hour" data-fx="bloom" style="--at:.75s">${e.moment}</p>`;
   agenda.innerHTML=`
-    <dl>${e.times.map(([label,time])=>`<div><dt>${label}</dt><dd>${time}</dd></div>`).join('')}</dl>
-    <p class="venue">${e.venue}</p>
-    <p class="address">${e.address}</p>
-    <div class="actions"><a class="primary" href="${e.map}" target="_blank" rel="noopener">${icon('pin')}View map</a>
+    <dl>${e.times.map(([label,time],n)=>`<div><dt data-fx="focus" style="--at:${1.15+n*.15}s">${label}</dt><dd data-fx="roll" style="--at:${1+n*.15}s">${time}</dd></div>`).join('')}</dl>
+    <p class="venue" data-fx="weave" style="--at:1.15s">${e.venue}</p>
+    <p class="address" data-fx="bloom" style="--at:1.35s">${e.address}</p>
+    <div class="actions" data-fx="lift" style="--at:1.5s"><a class="primary" href="${e.map}" target="_blank" rel="noopener">${icon('pin')}View map</a>
     <button class="save">${icon('calendar')}Add to calendar</button></div>`;
   const query=new URLSearchParams({
     action:'TEMPLATE',text:`${e.name} · Piyush & Samridhi`,
@@ -97,42 +33,37 @@ for(const [i,e] of events.entries()){
     <a target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?${query}">Google / Android</a></div>`);
 }
 
-// Keep script ligatures intact and move each verse line as a unit.
-for(const title of document.querySelectorAll('#timeline h2')){
-  const word=title.textContent;
-  const lettering=title.closest('.wedding')
-    ?word.split(' ').map(part=>`<span>${part}</span>`).join(' ')
-    :`<span>${word}</span>`;
-  title.innerHTML=`${lettering}<svg aria-hidden="true" viewBox="0 0 300 20">
-    <path pathLength="1" d="M6 15 Q79 -1 148 11 T280 11 Q301 0 285 4 Q263 12 292 17"/>
-  </svg>`;
-}
-for(const verse of story.querySelectorAll('.verse')){
-  verse.setAttribute('aria-label',verse.innerHTML.replaceAll('<br>',' '));
-  verse.innerHTML=verse.innerHTML.split('<br>').map(line=>`<span aria-hidden="true">${line}</span>`).join('');
-}
 const timer=byId('time');
-timer.innerHTML=['Days','Hours','Min','Sec'].map(label=>`<span><b>00</b><small>${label}</small></span>`).join('<i aria-hidden="true">:</i>');
-const numbers=timer.querySelectorAll('b');
+timer.innerHTML=['Days','Hours','Min','Sec'].map(label=>`<span class="unit"><b>00</b><small>${label}</small></span>`)
+  .join('<i class="colon" aria-hidden="true">:</i>');
+const digits=[...timer.querySelectorAll('b')];
+let clockRun=1;
 function countdown(){
   const midnight=Date.parse('2027-02-09T00:00:00+05:30');
   const left=Math.max(0,Math.ceil((midnight-Date.now())/1000));
   if(!left){
     timer.hidden=true;
-    byId('until').textContent=Date.now()<midnight+86400000?'Today is our wedding day':'Married on 9 February 2027';
+    const message=Date.now()<midnight+86400000?'Today is our wedding day':'Married on 9 February 2027';
+    const until=byId('until');
+    if(until.dataset.label!==message){until.textContent=message;delete until.dataset.label;globalThis.splitText?.(until)}
     return;
   }
-  // Keep touch targets mounted if a swipe spans a countdown tick.
   const parts=[Math.floor(left/86400),Math.floor(left/3600)%24,Math.floor(left/60)%60,left%60];
   parts.forEach((n,i)=>{
-    const digit=numbers[i].firstChild;
-    const value=String(n).padStart(2,'0');
-    if(digit.data===value)return;
-    digit.data=value;
-    if(!gentle.matches&&!story.inert&&!active&&!document.hidden){
-      numbers[i].animate([{transform:'perspective(140px) rotateX(-38deg)'},{transform:'none'}],{duration:380,easing:'ease-out'});
-    }
+    const value=String(Math.round(n*clockRun)).padStart(2,'0');
+    if(digits[i].textContent===value)return;
+    digits[i].textContent=value;
+    if(clockRun===1)digits[i].animate([{transform:'translateY(-.28em)',opacity:.1},{transform:'none',opacity:1}],{duration:420,easing:'cubic-bezier(.2,.8,.3,1)'});
   });
+}
+// The figures count up from zero each time the countdown comes into view.
+function spinClock(){
+  const start=performance.now()+350;
+  (function run(now){
+    clockRun=1-(1-clamp((now-start)/1500))**3;
+    countdown();
+    if(clockRun<1)requestAnimationFrame(run);
+  })(start);
 }
 countdown();
 setInterval(countdown,1000);
@@ -271,16 +202,12 @@ function drawKnot(t){
   veil.style.setProperty('--paper-rise',ease(t/.09));
 }
 const cover=document.querySelector('.cover');
-const family=story.querySelector('.family');
 function reveal(){
   cover.remove();
   story.inert=false;
-  journey.hidden=false;
   main.classList.add('opened');
   main.classList.remove('replaying');
-  story.scrollTop=0;
-  displayed=active=lastFrame=0;
-  measureStory();
+  tale.open();
   story.focus({preventScroll:true});
 }
 function untie(){
@@ -297,7 +224,7 @@ function untie(){
     const t=clamp((now-start)/3450);
     drawKnot(t);
     if(!revealed&&t>=.6){reveal();revealed=true}
-    if(t>=.87)main.classList.add('together');
+    if(t>=.8&&!main.classList.contains('together')){main.classList.add('together');tale.begin()}
     if(t<1){requestAnimationFrame(step);return}
     document.documentElement.classList.remove('untying');
     main.classList.remove('opening');
@@ -316,17 +243,10 @@ openKnot.onpointercancel=()=>{press=null;dragged=true};
 openKnot.onpointerup=()=>{press=null};
 openKnot.onclick=e=>{if(!dragged||!e.detail)untie()};
 
-byId('toTop').onclick=()=>travelTo(family);
+byId('toTop').onclick=()=>tale.go(0);
 byId('replay').onclick=()=>{
-  cancelShortcut();
-  story.scrollTo({top:0,behavior:'instant'});
+  tale.close();
   story.inert=true;
-  journey.hidden=true;
-  cancelAnimationFrame(frame);
-  frame=0;
-  active=0;
-  stops.forEach(scene=>scene.classList.remove('onstage','seen','enter'));
-  syncSpray();
   main.classList.remove('opened','together');
   main.classList.add('replaying');
   byId('shower').classList.remove('blooming');
@@ -338,153 +258,7 @@ byId('replay').onclick=()=>{
 cover.classList.add('onstage','seen');
 cover.querySelector('.verse').classList.add('seen');
 const partyScene=document.querySelector('.sangeet');
-const laganScene=document.querySelector('.lagan');
-const weddingScene=document.querySelector('.wedding');
-byId('mandap').insertAdjacentHTML('beforeend',repeat(12,i=>
-  `<i class="rose-petal" style="left:${i%2?96-i*1.25:4+i*1.25}%;--drift:${(i%2?-1:1)*(8+i%4*5)}px;--wait:${.25+i*.093}s"></i>`));
-function showScene(scene){
-  scene.classList.add('seen');
-  scene.querySelectorAll('.family h2').forEach(el=>el.classList.add('seen'));
-}
-
-function traceJourney(position){
-  const t=position/(stops.length-1);
-  traced.style.transform=`scaleY(${t})`;
-  // The lake stays anchored at the bottom; the frame and type never zoom.
-  lake.style.transform=`scale(${1+.045*position})`;
-  aura.style.opacity=clamp(1-Math.abs(position-2));
-  beads.forEach((bead,i)=>{
-    bead.classList.toggle('passed',i<active);
-    if(bead.hasAttribute('aria-current')===(i===active))return;
-    if(i===active)bead.setAttribute('aria-current','step');
-    else bead.removeAttribute('aria-current');
-  });
-}
-
-// Each line has its own path. Paired times and controls always come from
-// their nearest edge so the left and right columns never cross.
-const parts=stops.map(scene=>{
-  const rows=scene.querySelectorAll('.hour,.day,h2,.verse span,.agenda dl div,.venue,.address,.actions>*,:scope>.eyebrow,.elders,.wish,.parents,.amp,.counter,:scope>.save,.signature,.closing-actions>*');
-  rows.forEach((el,i)=>{
-    const pair=el.matches('dl div,.actions>*,.closing-actions>*');
-    const right=pair?!!el.previousElementSibling:i%2;
-    el.classList.add('line');
-    el.classList.toggle('from-right',!!right);
-    el.style.setProperty('--delay',`${Math.min(i*65,620)}ms`);
-  });
-  return rows;
-});
-const drawings=stops.map(scene=>scene.querySelector('#couple,.ceremony,.dance-floor,#mandap,.crest'));
-let arrivedFrom=0;
-function paintStory(now){
-  frame=0;
-  if(story.inert||!stepHeight||document.hidden)return;
-  const pos=Math.max(0,story.scrollTop);
-  const last=stops.length-1;
-  let position=Math.min(last,pos/stepHeight);
-  if(reader){
-    let index=0;
-    while(index<last&&stops[index+1].offsetTop<=pos+1)index++;
-    const here=stops[index];
-    position=Math.min(last,index+clamp((pos-here.offsetTop)/here.offsetHeight));
-  }else if(!trip){
-    // Slow down one-frame flings without fighting the native scroller.
-    const elapsed=lastFrame?Math.min(50,now-lastFrame):16;
-    const delta=position-displayed;
-    const limit=elapsed/620*Math.max(1,Math.abs(delta)*1.35);
-    if(Math.abs(delta)>limit){
-      position=displayed+Math.sign(delta)*limit;
-      requestPaint();
-    }
-  }
-  lastFrame=now;
-  displayed=position;
-  const turn=trip?clamp((position-trip.start)/(trip.end-trip.start)):position;
-  const index=trip?(turn<.5?trip.start:trip.end):Math.round(position);
-  const nextFocus=index!==active&&stops[active].contains(document.activeElement);
-  const local=trip?(index===trip.start?turn:turn-1):position-index;
-  if(index!==active)arrivedFrom=Math.sign(local);
-  if(Math.abs(local)<.035)arrivedFrom=0;
-  active=index;
-  stops.forEach((scene,i)=>{
-    const inView=reader?scene.offsetTop+scene.offsetHeight>pos&&scene.offsetTop<pos+stepHeight:i===active;
-    if(scene.classList.contains('onstage')!==inView){
-      if(inView)showScene(scene);
-      scene.querySelectorAll('#toran,.sunrise,#mandap').forEach(el=>el.classList.toggle('arrived',inView));
-      scene.classList.toggle('enter',inView&&(!opening||i!==0));
-      scene.classList.toggle('onstage',inView);
-      if(scene===partyScene)syncSpray();
-    }
-    const disabled=!reader&&i!==active;
-    if(scene.inert!==disabled)scene.inert=disabled;
-  });
-  if(nextFocus)story.focus({preventScroll:true});
-  if(reader){
-    traceJourney(position);
-    return;
-  }
-  const outgoing=Math.sign(local)===arrivedFrom?0:Math.abs(local);
-  const current=stops[index];
-  parts[index].forEach((el,j)=>{
-    const offset=ease((outgoing-.06-.033*(j%4))/.34);
-    if(current===laganScene){
-      const trim=`${offset*100}%`;
-      const right=el.classList.contains('from-right');
-      el.style.clipPath=offset?`inset(-25% ${right?'0':trim} -25% ${right?trim:'0'})`:'';
-    }else if(current===weddingScene){
-      el.style.clipPath=offset?`inset(-25% ${offset*50}%)`:'';
-    }else{
-      el.style.translate=offset?`calc(var(--side) * ${offset*102}cqw) 0`:'none';
-    }
-  });
-  const close=ease((outgoing-.31)/.19);
-  const drawing=drawings[index];
-  if(current===weddingScene){
-    drawing.style.clipPath=close?`inset(-28% ${close*50}%)`:'';
-  }else if(current===laganScene){
-    drawing.style.clipPath=close?`inset(${close*121-21}% -10% 0)`:'';
-  }else drawing.style.scale=close?`${1-close}`:'none';
-  traceJourney(position);
-}
-function requestPaint(){
-  if(!frame&&!story.inert)frame=requestAnimationFrame(paintStory);
-}
-function measureStory(){
-  if(story.inert||!story.clientHeight)return;
-  const h=story.clientHeight;
-  const previousHeight=stepHeight;
-  const previousMode=reader;
-  stepHeight=h;
-  if(previousHeight!==h){
-    story.style.setProperty('--page',`${h}px`);
-    track.style.setProperty('--count',stops.length);
-    markers.forEach((marker,i)=>marker.style.top=`${i*h}px`);
-  }
-  // At enlarged font sizes, never crop the text just to keep a one-screen scene.
-  reader=stops.some(scene=>scene.offsetHeight>h+2);
-  story.classList.toggle('reader',reader);
-  // Reader mode exposes multiple scenes, including their last exit poses.
-  if(reader&&!previousMode){
-    for(const el of [...parts.flatMap(rows=>Array.from(rows)),...drawings]){
-      el.style.clipPath='';
-      el.style.translate='';
-      el.style.scale='';
-    }
-  }
-  if(previousHeight!==h||previousMode!==reader){
-    cancelShortcut();
-    displayed=active;
-    story.scrollTo({top:reader?stops[active].offsetTop:active*h,behavior:'instant'});
-  }
-  requestPaint();
-}
-story.addEventListener('scroll',requestPaint,{passive:true});
-story.addEventListener('scrollend',requestPaint,{passive:true});
-document.addEventListener('visibilitychange',()=>{requestPaint();syncSpray()});
-const sizes=new ResizeObserver(measureStory);
-sizes.observe(story);
-stops.forEach(el=>sizes.observe(el));
-document.fonts.ready.then(measureStory);
+document.addEventListener('visibilitychange',()=>syncSpray());
 // Spray follows the same clock as the cork and bottle recoil. Each droplet
 // leaves the lip at a different speed and falls as the pressure drops.
 const sprays=[...document.querySelectorAll('.spray')].map((canvas,side)=>{
@@ -501,12 +275,10 @@ const sprays=[...document.querySelectorAll('.spray')].map((canvas,side)=>{
   });
   return {canvas,ctx:canvas.getContext('2d'),particles};
 });
-function drawSpray(clocks){
+function drawSpray(seconds){
   sprays.forEach(({ctx,particles},side)=>{
-    const progress=clocks[side].effect.getComputedTiming().progress;
+    const t=(seconds-side*.19)%5.4-1.296;
     ctx.clearRect(0,0,540,540);
-    if(progress==null)return;
-    const t=(progress-.24)*5.4;
     if(t<0||t>2.7)return;
     ctx.save();
     ctx.translate(112,281);
@@ -554,14 +326,13 @@ function drawSpray(clocks){
 let sprayFrame=0;
 function syncSpray(){
   cancelAnimationFrame(sprayFrame);
-  sprays.forEach(({ctx})=>ctx.clearRect(0,0,540,540));
   if(document.hidden||story.inert||!partyScene.classList.contains('onstage'))return;
-  const clocks=sprays.map(({canvas})=>canvas.parentElement.getAnimations().find(a=>a.animationName==='cheers'));
-  if(clocks.some(clock=>!clock))return;
+  const animation=byId('toast').querySelector('.pour').getAnimations()[0];
+  if(!animation)return;
   let last=-Infinity;
   function paint(now){
-    if(now-last>=30){
-      drawSpray(clocks);
+    if(now-last>=30&&animation.currentTime!=null){
+      drawSpray(animation.currentTime/1000);
       last=now;
     }
     sprayFrame=requestAnimationFrame(paint);
