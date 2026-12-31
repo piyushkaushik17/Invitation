@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fffcf5">
-  <title>Piyush &amp; Samridhi · 8–9 February 2027 · v3</title>
+  <title>Piyush and Samridhi</title>
   <link rel="preload" href="assets/script.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="invite.css">
   <script defer src="decor.js"></script>
@@ -41,7 +41,6 @@
         <stop stop-color="#ffdbcd"/><stop offset=".19" stop-color="#ed4c57"/><stop offset=".58" stop-color="#9a1034"/><stop offset="1" stop-color="#4a031d"/>
       </radialGradient>
       <radialGradient id="pearl" cx=".34" cy=".24" r=".8"><stop stop-color="white"/><stop offset=".45" stop-color="#fff2cb"/><stop offset=".88" stop-color="#bd8752"/><stop offset="1" stop-color="#ffdd7b"/></radialGradient>
-      <symbol id="bow" viewBox="0 0 400 162"></symbol>
       <symbol id="lotus" viewBox="0 0 100 62">
         <g fill="none" stroke="currentColor" stroke-width="1.65">
           <path d="M50 55Q25 33 50 6Q75 33 50 55ZM50 55Q22 50 21 16Q32 18 39 28M50 55Q78 50 79 16Q68 18 61 28M50 55Q23 60 5 31Q14 30 24 34M50 55Q77 60 95 31Q86 30 76 34M14 53Q27 62 50 55Q73 62 86 53"/>
@@ -51,6 +50,7 @@
       </symbol>
     </defs>
   </svg>
+    <div id="aura" aria-hidden="true"></div>
     <div id="petals" aria-hidden="true"></div>
     <div id="progress" aria-hidden="true"></div>
     <header>
@@ -71,7 +71,16 @@
         <p class="verse">In the quiet of ordinary days,<br>we found a love worth celebrating.</p>
         <p class="date">8 <span>–</span> 9 <span class="month">February</span> 2027</p>
         <div class="open-row">
-          <button id="open" aria-label="Untie the knot and open invitation"><svg viewBox="0 0 400 162" aria-hidden="true"><use href="#bow"/></svg><span>Tap to untie the knot</span></button>
+          <button id="open" aria-label="Untie the knot and open invitation">
+            <svg id="bow" width="400" height="162" viewBox="0 0 400 162" aria-hidden="true">
+              <path fill="#a72646" stroke="#dea555" stroke-width="2" d="M0 55H400V81H0Z"/>
+              <path fill="#9c1739" stroke="#e9b577" stroke-width="2" d="M200 68C96 -24 70 8 80 62S143 97 200 68C257 97 310 116 320 62S304 -24 200 68Z"/>
+              <path fill="#be3555" d="M194 64Q170 104 100 116L123 127L111 148Q167 143 200 78Q233 143 289 148L277 127L300 116Q230 104 206 64Z"/>
+              <circle cx="200" cy="68" r="20" fill="#fff1c3" stroke="#c39251" stroke-width="4"/>
+              <circle cx="200" cy="68" r="10" fill="#8f1437"/>
+            </svg>
+            <span>Tap to untie the knot</span>
+          </button>
         </div>
       </section>
     <div id="story" inert>
@@ -96,6 +105,7 @@
         </nav>
       </section>
       <div id="timeline">
+      <div id="rail" aria-hidden="true"></div>
       <section class="lagan" aria-label="Lagan">
         <div id="toran" aria-hidden="true"></div>
         <div class="sunrise" aria-hidden="true"><div class="lamp-scene"><div id="mandala"></div><div id="diya"></div></div></div>
@@ -105,9 +115,11 @@
       </section>
       <section class="sangeet" aria-label="Sangeet">
         <div id="lights" aria-hidden="true"></div>
-        <div id="strings" aria-hidden="true"></div>
-        <div id="disco" aria-hidden="true"></div>
-        <div id="toast" aria-hidden="true"></div>
+        <div class="dance-floor" aria-hidden="true">
+          <div id="strings"></div>
+          <div id="disco"></div>
+          <div id="toast"></div>
+        </div>
         <h2>Sangeet</h2>
         <p class="verse">A night of music beneath the stars,<br>in the company of those we love.</p>
         <div class="agenda" data-event="1"></div>

@@ -21,10 +21,12 @@ document.querySelector('defs').insertAdjacentHTML('beforeend',`
 const sprig = repeat(6,i=>place(6+i*19, -i*8,.72-i*.06,
   shape('M0 0Q-10 -38 12 -59Q28 -23 0 0','url(#leaf)')+line('M0 0Q8 -29 10 -48','#e7dba0',1.4),i%2?103:9))+
   line('M0 4Q47 -24 122 -47','#887c45',1.6);
-const flower = red => repeat(3,n=>repeat(7-n,j=>group(`rotate(${j*360/(7-n)+25*n}) scale(${1-n*.245})`,
+const petals = red => repeat(3,n=>repeat(7-n,j=>group(`rotate(${j*360/(7-n)+25*n}) scale(${1-n*.245})`,
   `<path d="M0 3C-9 -4 -30 -14 -20 -30Q-22 -43 -6 -42Q8 -54 17 -39C37 -34 19 -4 0 3Z" stroke="${red?'#e36b76':'#f7ada1'}" fill="url(#${red?'red':'petal'})" stroke-width="1"/>
   <path d="M-15 -32Q-4 -23 0 -5Q2 -23 14 -35M-20 -29Q-14 -19 -6 -15" fill="none" stroke="#fff4db" opacity=".5"/>`)))+
   dot(0,0,8,'#af5939')+repeat(12,j=>group(`rotate(${30*j})`,dot(0,-7-j%3,1.8,cream)));
+document.querySelector('defs').insertAdjacentHTML('beforeend',`<g id="rose-pink">${petals(false)}</g><g id="rose-red">${petals(true)}</g>`);
+const flower=red=>`<use href="#rose-${red?'red':'pink'}"/>`;
 const jasmine=repeat(6,i=>group(`rotate(${i*60})`,'<ellipse cy="-7" rx="4" ry="8" fill="#fff7dd" stroke="#e6be84" stroke-width=".5"/>'))+dot(0,0,3,gold);
 const bell=shape('M-25 15Q-20 11 -19 -3Q-19 -20 0 -24Q19 -20 19 -3Q20 11 25 15Z','url(#foil)')+
   `<ellipse cy="15" rx="25" ry="5" fill="#90522c" stroke="#f4cc72" stroke-width="2"/>`+
@@ -64,7 +66,7 @@ const skyline=art('0 0 525 395',palace+group('translate(0 665) scale(1 -1)',pala
 byId('palace').innerHTML=`<div class="hills"></div><div class="lake"></div><div class="city left">${skyline}</div><div class="city right">${skyline}</div>
   <div class="ripples">${repeat(42,i=>`<i style="left:${i*23%100}%;top:${i*71%100}%;width:${1+i%6}%;animation-delay:-${i*.33}s"></i>`)}</div>`;
 byId('birds').innerHTML=repeat(5,i=>`<div style="--x:${[0,26,60,14,52][i]}%;--y:${[25,4,42,71,90][i]}%;--s:${[1,.68,.85,.55,.46][i]};--d:${-i*.6}s"><i></i><i></i></div>`);
-byId('petals').innerHTML=repeat(32,i=>`<b style="left:${(37*i)%103}%;--fall:${8+i%7}s;--delay:-${i*1.27}s;--petal:${[0,2,1,0,1][i%5]};width:${7+i%9}px"><i></i></b>`);
+byId('petals').innerHTML=repeat(16,i=>`<b style="left:${(37*i)%103}%;--fall:${8+i%7}s;--delay:-${i*1.27}s;width:${7+i%9}px"><i></i></b>`);
 
 // Draw the contours in gold before the calligraphy fills with burgundy ink.
 for(const name of document.querySelectorAll('.calligraphy')){
@@ -150,7 +152,10 @@ const lace=art('-160 -160 320 320',repeat(32,i=>group(`rotate(${i*11.25})`,
   [81,86,98,139].map(r=>`<circle r="${r}" fill="none" stroke="${gold}"/>`).join(''));
 byId('mandala').innerHTML=lace;
 byId('seal').innerHTML=lace;
-const marigold=repeat(10,j=>group(`rotate(${36*j})`,dot(0,6,4.3,j%2?'#e89724':'#f7b841')))+dot(0,0,5,'#d37122');
+byId('aura').innerHTML=lace+lace;
+const marigoldArt=repeat(10,j=>group(`rotate(${36*j})`,dot(0,6,4.3,j%2?'#e89724':'#f7b841')))+dot(0,0,5,'#d37122');
+document.querySelector('defs').insertAdjacentHTML('beforeend',`<g id="marigold">${marigoldArt}</g>`);
+const marigold='<use href="#marigold"/>';
 const cosmos=repeat(8,i=>group(`rotate(${i*45})`,
   shape('M0 0Q-19 -40 0 -38Q19 -40 0 0',i%2?'#bd84b6':'#d6a5ce')+line('M0 -8V-30','#f6dae6',1.7)))+dot(0,0,9,'#f1b556');
 const blooms=[flower(false),place(0,0,2.85,jasmine),place(0,0,4,marigold),flower(true),cosmos];

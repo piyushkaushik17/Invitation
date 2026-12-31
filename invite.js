@@ -10,30 +10,37 @@ const dates=byId('dates');
 const score=byId('score'), music=byId('music');
 let sound=true, opening=false;
 
-// Keep the same easing on phones and in browsers that disable native smooth scrolling.
+// A new gesture interrupts an in-progress transition.
 let travelFrame=0;
 function stopTravel(){
+  if(!travelFrame)return;
   cancelAnimationFrame(travelFrame);
   travelFrame=0;
+  document.documentElement.classList.remove('travelling');
 }
 for(const event of ['pointerdown','touchstart','wheel','keydown']){
   window.addEventListener(event,stopTravel,{passive:true});
 }
-function travelTo(target){
+function travelTo(target,swipe=false){
   stopTravel();
-  const from=scrollY;
-  const destination=from+target.getBoundingClientRect().top-24;
-  const distance=Math.max(0,Math.min(destination,document.documentElement.scrollHeight-innerHeight))-from;
-  const duration=Math.abs(distance)<2?0:Math.min(1550,610+Math.abs(distance)*.48);
-  const start=performance.now();
-  function advance(now){
-    const t=duration?clamp((now-start)/duration):1;
-    window.scrollTo(0,from+distance*t*t*t*(10+t*(6*t-15)));
-    if(t<1){travelFrame=requestAnimationFrame(advance);return}
-    travelFrame=0;
-    target.focus({preventScroll:true});
-  }
-  travelFrame=requestAnimationFrame(advance);
+  document.documentElement.classList.add('travelling');
+  // Read the final browser scroll offset after the last touchmove has painted.
+  travelFrame=requestAnimationFrame(start=>{
+    const from=scrollY;
+    const destination=from+target.getBoundingClientRect().top;
+    const distance=Math.max(0,Math.min(destination,document.documentElement.scrollHeight-innerHeight))-from;
+    const duration=swipe?Math.min(650,270+Math.abs(distance)*.52):Math.min(1260,480+Math.abs(distance)*.35);
+    function advance(now){
+      const t=Math.abs(distance)<2?1:clamp((now-start)/duration);
+      const fraction=swipe?1-(1-t)**2.4:t*t*t*(10+t*(6*t-15));
+      const y=from+distance*fraction;
+      if(t===1||(y-scrollY)*distance>0)window.scrollTo(0,y);
+      if(t<1){travelFrame=requestAnimationFrame(advance);return}
+      target.focus({preventScroll:true});
+      stopTravel();
+    }
+    advance(start);
+  });
 }
 
 for(const [i,e] of events.entries()){
@@ -67,12 +74,23 @@ for(const [i,e] of events.entries()){
     <a target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?${query}">Google / Android</a></div>`);
 }
 
+const timer=byId('time');
+timer.innerHTML=['Days','Hours','Min','Sec'].map(label=>`<span>00<small>${label}</small></span>`).join('');
 function countdown(){
   const midnight=Date.parse('2027-02-09T00:00:00+05:30');
   const left=Math.max(0,Math.ceil((midnight-Date.now())/1000));
-  byId('until').textContent=left?'Until our wedding day':Date.now()<midnight+86400000?'Today is our wedding day':'Married on 9 February 2027';
-  byId('time').innerHTML=left?[Math.floor(left/86400),Math.floor(left/3600)%24,Math.floor(left/60)%60,left%60]
-    .map((n,i)=>`<span>${String(n).padStart(2,'0')}<small>${['Days','Hours','Min','Sec'][i]}</small></span>`).join(''):'';
+  if(!left){
+    timer.hidden=true;
+    byId('until').textContent=Date.now()<midnight+86400000?'Today is our wedding day':'Married on 9 February 2027';
+    return;
+  }
+  // Keep touch targets mounted if a swipe spans a countdown tick.
+  const parts=[Math.floor(left/86400),Math.floor(left/3600)%24,Math.floor(left/60)%60,left%60];
+  parts.forEach((n,i)=>{
+    const digit=timer.children[i].firstChild;
+    const value=String(n).padStart(2,'0');
+    if(digit.data!==value)digit.data=value;
+  });
 }
 countdown();
 setInterval(countdown,1000);
@@ -190,11 +208,12 @@ function pullStrand(strand,t,i){
 }
 strands.forEach((s,i)=>pullStrand(s,0,i));
 byId('jewel').setAttribute('transform','translate(200 68)');
-for(const child of ribbon.children){
+// Keep the inline bow visible until all its detailed artwork is ready.
+bow.replaceChildren(...Array.from(ribbon.children,child=>{
   const copy=child.cloneNode(true);
   copy.removeAttribute('id');
-  byId('bow').append(copy);
-}
+  return copy;
+}));
 function drawKnot(t){
   const rise=ease(t/.19),pull=ease((t-.19)/.44);
   const retract=ease((t-.59)/.22), split=ease((t-.655)/.345);
@@ -218,6 +237,7 @@ function reveal(){
   main.classList.remove('replaying');
   window.scrollTo(0,0);
   family.focus({preventScroll:true});
+  measureStory();
   progress();
 }
 function untie(){
@@ -225,6 +245,7 @@ function untie(){
   measureBow();
   opening=true;
   byId('shower').classList.add('blooming');
+  setTimeout(()=>byId('shower').classList.remove('blooming'),6600);
   main.classList.add('opening');
   document.documentElement.classList.add('untying');
   const start=performance.now();
@@ -256,7 +277,7 @@ byId('toTop').onclick=()=>travelTo(family);
 byId('replay').onclick=()=>{
   stopTravel();
   story.inert=true;
-  main.classList.remove('opened','together','reading');
+  main.classList.remove('opened','together');
   main.classList.add('replaying');
   byId('shower').classList.remove('blooming');
   main.insertBefore(cover,story);
@@ -265,39 +286,34 @@ byId('replay').onclick=()=>{
   progress();
 };
 
-// Distance, rather than delivery speed, keeps swipes consistent on busy phones.
-// Short drags still let guests read or use controls mid-section.
 const stops=[...story.querySelectorAll('section,footer')];
-let swipe=null;
-story.addEventListener('touchstart',e=>{
-  swipe=null;
-  if(opening||e.touches.length!==1)return;
-  const next=stops.find(el=>el.getBoundingClientRect().top>Math.min(innerHeight*.26,150));
-  if(!next||scrollY+innerHeight>=document.documentElement.scrollHeight-2)return;
-  const finger=e.touches[0];
-  swipe={x:finger.clientX,y:finger.clientY,from:scrollY,next,active:false,
-    limit:scrollY+next.getBoundingClientRect().top-24};
+// Native touch scrolling tracks the finger. Suspend snap while dragging so
+// the browser doesn't snap backwards while we settle a short swipe.
+let gesture;
+function clearGesture(){
+  gesture=null;
+  document.documentElement.classList.remove('dragging');
+}
+story.addEventListener('touchstart',event=>{
+  clearGesture();
+  if(event.touches.length!==1||opening||window.visualViewport?.scale>1.01)return;
+  const index=stops.findIndex(el=>Math.abs(el.getBoundingClientRect().top)<innerHeight*.5);
+  if(index<0||stops[index].offsetHeight>innerHeight+2)return;
+  const {clientX,clientY}=event.touches[0];
+  gesture={index,clientX,clientY};
+  document.documentElement.classList.add('dragging');
 },{passive:true});
-story.addEventListener('touchmove',e=>{
-  if(!swipe)return;
-  if(e.touches.length!==1||!e.cancelable){swipe=null;return}
-  const dy=swipe.y-e.touches[0].clientY;
-  const dx=swipe.x-e.touches[0].clientX;
-  if(!swipe.active){
-    if(dy<=0||Math.abs(dx)>dy){swipe=null;return}
-    swipe.active=true;
-  }
-  e.preventDefault();
-  window.scrollTo(0,Math.min(swipe.limit,swipe.from+dy));
-},{passive:false});
-story.addEventListener('touchend',e=>{
-  const gesture=swipe;
-  swipe=null;
-  if(!gesture?.active||e.touches.length)return;
-  const dy=gesture.y-e.changedTouches[0].clientY;
-  if(dy>=Math.min(64,innerHeight*.1))travelTo(gesture.next);
+story.addEventListener('touchcancel',clearGesture,{passive:true});
+story.addEventListener('touchend',event=>{
+  if(!gesture)return;
+  const {index,clientX,clientY}=gesture;
+  const finger=event.changedTouches[0];
+  const dy=clientY-finger.clientY;
+  const intentional=Math.abs(dy)>=Math.min(54,innerHeight*.12)&&Math.abs(dy)>Math.abs(clientX-finger.clientX)*1.3;
+  const target=stops[index+(intentional?Math.sign(dy):0)]||stops[index];
+  if(Math.abs(dy)>8)travelTo(target,true);
+  clearGesture();
 },{passive:true});
-story.addEventListener('touchcancel',()=>swipe=null,{passive:true});
 const observer=new IntersectionObserver(entries=>{
   for(const {target,isIntersecting} of entries){
     target.classList.toggle('onstage',isIntersecting);
@@ -315,19 +331,19 @@ const artworkObserver=new IntersectionObserver(entries=>{
   }
 },{rootMargin:'0px 0px -8% 0px'});
 document.querySelectorAll('#toran,.sunrise,#disco,#mandap').forEach(el=>artworkObserver.observe(el));
-const timeline=byId('timeline');
+const timeline=byId('timeline'),rail=byId('rail'),aura=byId('aura');
 // Spray follows the same clock as the cork and bottle recoil. Each droplet
 // leaves the lip at a different speed and falls as the pressure drops.
 const sprays=[...document.querySelectorAll('.spray')].map((canvas,side)=>{
   let seed=971+side*421;
   const random=()=>((seed=seed*16807%2147483647)/2147483647);
-  const particles=Array.from({length:1100},(_,i)=>{
+  const particles=Array.from({length:480},(_,i)=>{
     const at=random()**1.5*1.57;
     const mist=i%4===0;
     const speed=(680-340*at)*(mist?.78+random()*.46:.91+random()*.16);
     const angle=.45+.05*Math.sin(at*20)+(random()-.5)*(mist?.97:.34);
     return {at,vx:speed*Math.sin(angle),vy:speed*Math.cos(angle),
-      r:mist?.8+random()*2.3:2+random()*4.6,life:.37+random()*.47,
+      r:mist?1+random()*2.7:2.6+random()*5.7,life:.37+random()*.47,
       tone:['#f7cc7e','#fff9cd','#fffef9','#ffffff'][i%4]};
   });
   return {canvas,ctx:canvas.getContext('2d'),particles};
@@ -392,20 +408,25 @@ function syncSpray(){
   }
   paint();
 }
-let previousY=0;
+let endY=0,railStart=0,railHeight=1;
+function measureStory(){
+  endY=Math.max(0,document.documentElement.scrollHeight-innerHeight);
+  railStart=timeline.offsetTop;
+  railHeight=Math.max(1,timeline.offsetHeight);
+}
+new ResizeObserver(()=>{
+  measureStory();
+  progress();
+}).observe(story);
 function progress(){
-  const end=document.documentElement.scrollHeight-innerHeight;
-  const fraction=end>0?clamp(scrollY/end):0;
+  const fraction=endY?clamp(scrollY/endY):0;
   byId('progress').style.transform=`scaleX(${fraction})`;
-  const box=timeline.getBoundingClientRect();
-  timeline.style.setProperty('--filled',`${clamp((innerHeight*.64-box.top)/box.height||0)*100}%`);
-  if(Math.abs(scrollY-previousY)>8){
-    main.classList.toggle('reading',scrollY>story.offsetTop+48&&scrollY>previousY);
-    previousY=scrollY;
-  }
+  rail.style.transform=`scaleY(${clamp((scrollY+innerHeight*.58-railStart)/railHeight)})`;
+  const phase=fraction*(stops.length-1);
+  aura.style.transform=`translate3d(${6*Math.sin(phase*1.6)}%,${-6*fraction}%,0) scale(${1+.22*fraction+.09*Math.sin(Math.PI*phase)**2}) rotate(${fraction*24}deg)`;
 }
 window.addEventListener('scroll',progress,{passive:true});
-window.addEventListener('resize',progress);
+window.addEventListener('resize',()=>{measureStory();progress()});
 
 document.querySelectorAll('.save').forEach(button=>button.onclick=()=>{
   const id=button.closest('.agenda')?.dataset.event;
