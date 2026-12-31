@@ -10,37 +10,46 @@ const dates=byId('dates');
 const score=byId('score'), music=byId('music');
 let sound=true, opening=false;
 
-// A new gesture interrupts an in-progress transition.
-let travelFrame=0;
-function stopTravel(){
-  if(!travelFrame)return;
-  cancelAnimationFrame(travelFrame);
-  travelFrame=0;
-  document.documentElement.classList.remove('travelling');
+const track=byId('track');
+const stops=[...story.querySelectorAll('section,footer')];
+const nativeTimeline=CSS.supports('(animation-timeline:scroll()) and (animation-range:0% 50%)');
+let stepHeight=0,active=0,reader=false,frame=0;
+const markers=stops.map(()=>{
+  const marker=document.createElement('span');
+  marker.className='snap-point';
+  marker.setAttribute('aria-hidden','true');
+  track.append(marker);
+  return marker;
+});
+// Some mobile browsers jump immediately for scrollTo({behavior:'smooth'}).
+// Ease button trips only; never write the scroll position during a swipe.
+let shortcutFrame=0;
+function cancelShortcut(){
+  if(!shortcutFrame)return;
+  cancelAnimationFrame(shortcutFrame);
+  shortcutFrame=0;
+  story.classList.remove('jumping');
 }
-for(const event of ['pointerdown','touchstart','wheel','keydown']){
-  window.addEventListener(event,stopTravel,{passive:true});
+for(const event of ['pointerdown','wheel','keydown']){
+  story.addEventListener(event,cancelShortcut,{passive:true});
 }
-function travelTo(target,swipe=false){
-  stopTravel();
-  document.documentElement.classList.add('travelling');
-  // Read the final browser scroll offset after the last touchmove has painted.
-  travelFrame=requestAnimationFrame(start=>{
-    const from=scrollY;
-    const destination=from+target.getBoundingClientRect().top;
-    const distance=Math.max(0,Math.min(destination,document.documentElement.scrollHeight-innerHeight))-from;
-    const duration=swipe?Math.min(650,270+Math.abs(distance)*.52):Math.min(1260,480+Math.abs(distance)*.35);
-    function advance(now){
-      const t=Math.abs(distance)<2?1:clamp((now-start)/duration);
-      const fraction=swipe?1-(1-t)**2.4:t*t*t*(10+t*(6*t-15));
-      const y=from+distance*fraction;
-      if(t===1||(y-scrollY)*distance>0)window.scrollTo(0,y);
-      if(t<1){travelFrame=requestAnimationFrame(advance);return}
-      target.focus({preventScroll:true});
-      stopTravel();
-    }
-    advance(start);
-  });
+function travelTo(target){
+  cancelShortcut();
+  const from=story.scrollTop;
+  const distance=(reader?target.offsetTop:stops.indexOf(target)*stepHeight)-from;
+  const duration=Math.min(1150,470+Math.abs(distance)*.24);
+  let elapsed=0,previous=performance.now();
+  story.classList.add('jumping');
+  function move(now){
+    // Don't skip an entire chapter when a slower device drops a frame.
+    elapsed+=Math.min(65,Math.max(0,now-previous));
+    previous=now;
+    const t=clamp(elapsed/duration);
+    story.scrollTop=from+distance*ease(t);
+    if(t<1)shortcutFrame=requestAnimationFrame(move);
+    else cancelShortcut();
+  }
+  shortcutFrame=requestAnimationFrame(move);
 }
 
 for(const [i,e] of events.entries()){
@@ -235,10 +244,10 @@ function reveal(){
   story.inert=false;
   main.classList.add('opened');
   main.classList.remove('replaying');
-  window.scrollTo(0,0);
-  family.focus({preventScroll:true});
+  story.scrollTop=0;
+  active=0;
   measureStory();
-  progress();
+  story.focus({preventScroll:true});
 }
 function untie(){
   if(opening||!story.inert)return;
@@ -275,63 +284,101 @@ openKnot.onclick=e=>{if(!dragged||!e.detail)untie()};
 
 byId('toTop').onclick=()=>travelTo(family);
 byId('replay').onclick=()=>{
-  stopTravel();
+  cancelShortcut();
+  story.scrollTo({top:0,behavior:'instant'});
   story.inert=true;
+  cancelAnimationFrame(frame);
+  frame=0;
+  active=0;
+  stops.forEach(scene=>scene.classList.remove('onstage'));
+  syncSpray();
   main.classList.remove('opened','together');
   main.classList.add('replaying');
   byId('shower').classList.remove('blooming');
   main.insertBefore(cover,story);
   window.scrollTo(0,0);
   openKnot.focus({preventScroll:true});
-  progress();
 };
 
-const stops=[...story.querySelectorAll('section,footer')];
-// Native touch scrolling tracks the finger. Suspend snap while dragging so
-// the browser doesn't snap backwards while we settle a short swipe.
-let gesture;
-function clearGesture(){
-  gesture=null;
-  document.documentElement.classList.remove('dragging');
+cover.classList.add('onstage','seen');
+cover.querySelector('.verse').classList.add('seen');
+const landscape=byId('landscape'),progressBar=byId('progress');
+const partyScene=document.querySelector('.sangeet');
+function showScene(scene){
+  if(scene.classList.contains('seen'))return;
+  scene.classList.add('seen');
+  scene.querySelectorAll('#toast,#celebrations,.verse,.milestone,dl>div,.venue,h2').forEach(el=>el.classList.add('seen'));
+  scene.querySelectorAll('#toran,.sunrise,#disco,#mandap').forEach(el=>el.classList.add('arrived'));
 }
-story.addEventListener('touchstart',event=>{
-  clearGesture();
-  if(event.touches.length!==1||opening||window.visualViewport?.scale>1.01)return;
-  const index=stops.findIndex(el=>Math.abs(el.getBoundingClientRect().top)<innerHeight*.5);
-  if(index<0||stops[index].offsetHeight>innerHeight+2)return;
-  const {clientX,clientY}=event.touches[0];
-  gesture={index,clientX,clientY};
-  document.documentElement.classList.add('dragging');
-},{passive:true});
-story.addEventListener('touchcancel',clearGesture,{passive:true});
-story.addEventListener('touchend',event=>{
-  if(!gesture)return;
-  const {index,clientX,clientY}=gesture;
-  const finger=event.changedTouches[0];
-  const dy=clientY-finger.clientY;
-  const intentional=Math.abs(dy)>=Math.min(54,innerHeight*.12)&&Math.abs(dy)>Math.abs(clientX-finger.clientX)*1.3;
-  const target=stops[index+(intentional?Math.sign(dy):0)]||stops[index];
-  if(Math.abs(dy)>8)travelTo(target,true);
-  clearGesture();
-},{passive:true});
-const observer=new IntersectionObserver(entries=>{
-  for(const {target,isIntersecting} of entries){
-    target.classList.toggle('onstage',isIntersecting);
-    if(isIntersecting)target.classList.add('seen');
-    if(target.id==='toast')syncSpray();
+
+// Snap markers move in the scroll container; the painted stage never leaves
+// the viewport. No touch handlers or scripted scroll corrections run here.
+function paintStory(){
+  frame=0;
+  if(story.inert||!stepHeight||document.hidden)return;
+  const pos=Math.max(0,story.scrollTop);
+  const last=stops.length-1;
+  let position=Math.min(last,pos/stepHeight);
+  if(reader){
+    let index=0;
+    while(index<last&&stops[index+1].offsetTop<=pos+1)index++;
+    const here=stops[index];
+    position=Math.min(last,index+clamp((pos-here.offsetTop)/here.offsetHeight));
   }
-},{threshold:0});
-document.querySelectorAll('section,footer,#toast,#celebrations,.agenda,dl>div,.verse,.milestone,.venue,h2').forEach(section=>observer.observe(section));
-const artworkObserver=new IntersectionObserver(entries=>{
-  for(const {target,isIntersecting} of entries){
-    // Observe a stationary wrapper once. Only its contents move.
-    if(!isIntersecting)continue;
-    target.classList.add('arrived');
-    artworkObserver.unobserve(target);
+  const index=Math.round(position);
+  const nextFocus=index!==active&&stops[active].contains(document.activeElement);
+  active=index;
+  stops.forEach((scene,i)=>{
+    const delta=i-position;
+    const away=Math.min(Math.abs(delta),1);
+    const inView=reader?scene.offsetTop+scene.offsetHeight>pos&&scene.offsetTop<pos+stepHeight:away<.99;
+    if(scene.classList.contains('onstage')!==inView){
+      if(inView)showScene(scene);
+      scene.classList.toggle('onstage',inView);
+      if(scene===partyScene)syncSpray();
+    }
+    const disabled=!reader&&i!==active;
+    if(scene.inert!==disabled)scene.inert=disabled;
+      if(!nativeTimeline&&!reader){
+      scene.style.opacity=String(1-ease(away));
+      scene.style.transform=`translate3d(0,${Math.max(-1,Math.min(1,delta))*stepHeight*.18}px,0) scale(${1-.02*away})`;
+    }
+  });
+  if(nextFocus)story.focus({preventScroll:true});
+  const fraction=position/last;
+  progressBar.style.transform=`scaleX(${fraction})`;
+  landscape.style.transform=`translate3d(0,${-1.8*fraction}%,0) scale(${1+fraction*.14})`;
+}
+function requestPaint(){
+  if(!frame&&!story.inert)frame=requestAnimationFrame(paintStory);
+}
+function measureStory(){
+  if(story.inert||!story.clientHeight)return;
+  const h=story.clientHeight;
+  const previousHeight=stepHeight;
+  const previousMode=reader;
+  stepHeight=h;
+  if(previousHeight!==h){
+    story.style.setProperty('--page',`${h}px`);
+    track.style.setProperty('--count',stops.length);
+    markers.forEach((marker,i)=>marker.style.top=`${i*h}px`);
   }
-},{rootMargin:'0px 0px -8% 0px'});
-document.querySelectorAll('#toran,.sunrise,#disco,#mandap').forEach(el=>artworkObserver.observe(el));
-const timeline=byId('timeline'),rail=byId('rail'),aura=byId('aura');
+  // At enlarged font sizes, never crop the text just to keep a one-screen scene.
+  reader=stops.some(scene=>scene.offsetHeight>h+2);
+  story.classList.toggle('reader',reader);
+  if(previousHeight!==h||previousMode!==reader){
+    cancelShortcut();
+    story.scrollTo({top:reader?stops[active].offsetTop:active*h,behavior:'instant'});
+  }
+  requestPaint();
+}
+story.addEventListener('scroll',requestPaint,{passive:true});
+story.addEventListener('scrollend',requestPaint,{passive:true});
+document.addEventListener('visibilitychange',()=>{requestPaint();syncSpray()});
+const sizes=new ResizeObserver(measureStory);
+sizes.observe(story);
+stops.forEach(el=>sizes.observe(el));
+document.fonts.ready.then(measureStory);
 // Spray follows the same clock as the cork and bottle recoil. Each droplet
 // leaves the lip at a different speed and falls as the pressure drops.
 const sprays=[...document.querySelectorAll('.spray')].map((canvas,side)=>{
@@ -399,34 +446,19 @@ function drawSpray(seconds){
 let sprayFrame=0;
 function syncSpray(){
   cancelAnimationFrame(sprayFrame);
-  if(!byId('toast').classList.contains('onstage'))return;
+  if(document.hidden||story.inert||!partyScene.classList.contains('onstage'))return;
   const animation=byId('toast').querySelector('.pour').getAnimations()[0];
   if(!animation)return;
-  function paint(){
-    drawSpray(animation.currentTime/1000);
+  let last=-Infinity;
+  function paint(now){
+    if(now-last>=30&&animation.currentTime!=null){
+      drawSpray(animation.currentTime/1000);
+      last=now;
+    }
     sprayFrame=requestAnimationFrame(paint);
   }
-  paint();
+  sprayFrame=requestAnimationFrame(paint);
 }
-let endY=0,railStart=0,railHeight=1;
-function measureStory(){
-  endY=Math.max(0,document.documentElement.scrollHeight-innerHeight);
-  railStart=timeline.offsetTop;
-  railHeight=Math.max(1,timeline.offsetHeight);
-}
-new ResizeObserver(()=>{
-  measureStory();
-  progress();
-}).observe(story);
-function progress(){
-  const fraction=endY?clamp(scrollY/endY):0;
-  byId('progress').style.transform=`scaleX(${fraction})`;
-  rail.style.transform=`scaleY(${clamp((scrollY+innerHeight*.58-railStart)/railHeight)})`;
-  const phase=fraction*(stops.length-1);
-  aura.style.transform=`translate3d(${6*Math.sin(phase*1.6)}%,${-6*fraction}%,0) scale(${1+.22*fraction+.09*Math.sin(Math.PI*phase)**2}) rotate(${fraction*24}deg)`;
-}
-window.addEventListener('scroll',progress,{passive:true});
-window.addEventListener('resize',()=>{measureStory();progress()});
 
 document.querySelectorAll('.save').forEach(button=>button.onclick=()=>{
   const id=button.closest('.agenda')?.dataset.event;

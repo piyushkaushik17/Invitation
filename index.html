@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#fffcf5">
   <title>Piyush and Samridhi</title>
   <link rel="preload" href="assets/script.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/palace-lake.svg" as="image">
   <link rel="stylesheet" href="invite.css">
   <script defer src="decor.js"></script>
   <script defer src="invite.js"></script>
@@ -50,7 +51,10 @@
       </symbol>
     </defs>
   </svg>
-    <div id="aura" aria-hidden="true"></div>
+    <div id="landscape" aria-hidden="true">
+      <img id="lake" src="assets/palace-lake.svg" alt="" width="1080" height="720">
+      <img id="bower" src="assets/rose-arch.svg" alt="" width="540" height="920">
+    </div>
     <div id="petals" aria-hidden="true"></div>
     <div id="progress" aria-hidden="true"></div>
     <header>
@@ -83,7 +87,9 @@
           </button>
         </div>
       </section>
-    <div id="story" inert>
+    <div id="story" role="region" tabindex="0" aria-label="Wedding invitation. Swipe up for the next section." inert>
+      <div id="track">
+      <div id="stage">
       <section class="family" tabindex="-1" aria-label="Our families">
         <div id="couple" role="img" aria-label="Piyush in an ivory sherwani and Samridhi in a red lehenga, holding hands"></div>
         <p class="eyebrow">With the blessings of</p>
@@ -105,7 +111,6 @@
         </nav>
       </section>
       <div id="timeline">
-      <div id="rail" aria-hidden="true"></div>
       <section class="lagan" aria-label="Lagan">
         <div id="toran" aria-hidden="true"></div>
         <div class="sunrise" aria-hidden="true"><div class="lamp-scene"><div id="mandala"></div><div id="diya"></div></div></div>
@@ -142,6 +147,8 @@
         </div>
         <div id="flowers" aria-hidden="true"></div>
       </footer>
+      </div>
+      </div>
     </div>
     <div id="veil" aria-hidden="true">
       <div class="curtain"></div><div class="curtain"></div>

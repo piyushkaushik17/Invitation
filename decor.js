@@ -66,7 +66,7 @@ const skyline=art('0 0 525 395',palace+group('translate(0 665) scale(1 -1)',pala
 byId('palace').innerHTML=`<div class="hills"></div><div class="lake"></div><div class="city left">${skyline}</div><div class="city right">${skyline}</div>
   <div class="ripples">${repeat(42,i=>`<i style="left:${i*23%100}%;top:${i*71%100}%;width:${1+i%6}%;animation-delay:-${i*.33}s"></i>`)}</div>`;
 byId('birds').innerHTML=repeat(5,i=>`<div style="--x:${[0,26,60,14,52][i]}%;--y:${[25,4,42,71,90][i]}%;--s:${[1,.68,.85,.55,.46][i]};--d:${-i*.6}s"><i></i><i></i></div>`);
-byId('petals').innerHTML=repeat(16,i=>`<b style="left:${(37*i)%103}%;--fall:${8+i%7}s;--delay:-${i*1.27}s;width:${7+i%9}px"><i></i></b>`);
+byId('petals').innerHTML=repeat(10,i=>`<b style="left:${(37*i)%103}%;--fall:${8+i%7}s;--delay:-${i*1.27}s;width:${7+i%9}px"><i></i></b>`);
 
 // Draw the contours in gold before the calligraphy fills with burgundy ink.
 for(const name of document.querySelectorAll('.calligraphy')){
@@ -152,7 +152,6 @@ const lace=art('-160 -160 320 320',repeat(32,i=>group(`rotate(${i*11.25})`,
   [81,86,98,139].map(r=>`<circle r="${r}" fill="none" stroke="${gold}"/>`).join(''));
 byId('mandala').innerHTML=lace;
 byId('seal').innerHTML=lace;
-byId('aura').innerHTML=lace+lace;
 const marigoldArt=repeat(10,j=>group(`rotate(${36*j})`,dot(0,6,4.3,j%2?'#e89724':'#f7b841')))+dot(0,0,5,'#d37122');
 document.querySelector('defs').insertAdjacentHTML('beforeend',`<g id="marigold">${marigoldArt}</g>`);
 const marigold='<use href="#marigold"/>';
@@ -161,8 +160,8 @@ const cosmos=repeat(8,i=>group(`rotate(${i*45})`,
 const blooms=[flower(false),place(0,0,2.85,jasmine),place(0,0,4,marigold),flower(true),cosmos];
 document.querySelector('defs').insertAdjacentHTML('beforeend',blooms.map((b,i)=>
   `<symbol id="blossom${i}" viewBox="-50 -50 100 100">${b}</symbol>`).join(''));
-byId('shower').innerHTML=repeat(56,i=>{
-  const fling=i<16;
+byId('shower').innerHTML=repeat(32,i=>{
+  const fling=i<10;
   const x=fling?50:(i*37)%100;
   const drift=(i%2?1:-1)*(fling?18+i*13%38:7+i*11%17);
   const lag=fling?1.93+i*.018:2.26+(i*37%160)/100;
@@ -179,10 +178,10 @@ byId('toran').innerHTML=art('0 0 392 158',place(0,0,1,swag)+place(196,0,1,swag)+
 byId('strings').innerHTML=art('0 0 400 180',repeat(4,i=>{
   const y=i*18;
   return line(`M-10 ${y}Q200 ${220-y*1.5} 410 ${y}`,i%2?'#be8456':'#bb8fa2',1)+
-    repeat(22,j=>{
+    `<g class="fairy" style="animation-delay:${-i*.65}s">`+repeat(22,j=>{
       const x=j/21;
-      return `<g style="animation-delay:${-j*.47-i}s" class="fairy">${dot(400*x,y+2*x*(1-x)*(220-y*2.5),3.3,'#ffbd55')}</g>`;
-    });
+      return dot(400*x,y+2*x*(1-x)*(220-y*2.5),3.3,'#ffbd55');
+    })+'</g>';
 }))+art('0 0 400 180',repeat(5,i=>place(55+i*72,[122,38,103,33,125][i],.8,
   `<g class="star">${shape('M0 -18Q1 0 13 0Q1 0 0 18Q-1 0 -13 0Q-1 0 0 -18','#ce9b4c')}</g>`)));
 
@@ -206,10 +205,10 @@ byId('mandap').innerHTML=art('0 0 400 224',`
   ${place(200,172,.92,`<g class="flame">${shape('M0 13Q-20 5 -18 -17Q-13 -10 -8 -12Q-9 -27 1 -42Q5 -22 10 -19L16 -26Q26 5 0 13','#ee8934')}${shape('M0 10Q-15 1 1 -21Q14 6 0 10','#ffdd76')}</g>`)}
   ${repeat(2,i=>place(i?345:55,174,.55,flower(true))+place(i?319:81,183,.4,flower(false)))}`);
 const neons=['#ff32ac','#8e32ff','#00d2fc','#ffb34c'];
-byId('lights').innerHTML=repeat(8,i=>`<i style="--a:${-62+i*17}deg;--beam:${neons[i%4]};--d:${-i*.43}s"></i>`)+
-  repeat(40,i=>`<b style="top:${(i*33)%98}%;left:${(i*47)%99}%;--d:${-i*.73}s"></b>`)+
-  repeat(18,i=>`<em style="--beam:${neons[i%4]};top:${(i*31)%92}%;left:${(i*47)%97}%;--d:${-i*.39}s"></em>`)+
-  repeat(6,i=>`<u style="--beam:${neons[i%3]};--d:${-i*.63}s;--angle:${i<3?-1:1}"></u>`);
+byId('lights').innerHTML='<i></i><i></i>'+
+  repeat(12,i=>`<b style="top:${(i*33)%98}%;left:${(i*47)%99}%;--d:${-i*.73}s"></b>`)+
+  repeat(8,i=>`<em style="--beam:${neons[i%4]};top:${(i*31)%92}%;left:${(i*47)%97}%;--d:${-i*.39}s"></em>`)+
+  repeat(4,i=>`<u style="--beam:${neons[i%3]};--d:${-i*.73}s;--angle:${i<2?-1:1}"></u>`);
 const champagne=art('0 0 320 430',`
   <g transform="translate(112 171) rotate(24)">
     <g class="bottle">
