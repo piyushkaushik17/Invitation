@@ -79,10 +79,10 @@ const hues=[[196,140,62],[206,134,84],[214,142,40],[255,150,220],[198,96,76],[20
 const disco=[[255,96,190],[150,110,255],[90,210,255],[255,196,96]];
 const strength=[.3,.3,.32,.62,.34,.32];
 const xs=new Float32Array(STEPS+1), ys=new Float32Array(STEPS+1);
-function trace(a,b){
-  auraInk.beginPath();
-  for(let n=a;n<=b;n++)auraInk.lineTo(xs[n],ys[n]);
-  auraInk.stroke();
+function trace(a,b,ink=auraInk){
+  ink.beginPath();
+  for(let n=a;n<=b;n++)ink.lineTo(xs[n],ys[n]);
+  ink.stroke();
 }
 // Phones that cannot keep up are quietly given a lighter version of the scenery.
 let light=false, thin=1, slowFor=0, lastFrame=0, turn=0;
@@ -138,12 +138,54 @@ function paintLines(at,now){
   auraInk.globalCompositeOperation='source-over';
   auraInk.setTransform(dpr,0,0,dpr,0,0);
 }
+// On the cover the strands flow round an endless loop, the sign of infinity,
+// with the ampersand of the two names resting where its paths cross.
+const endless=byId('endless'), endlessInk=endless.getContext('2d'), LOOPS=13, joined=document.querySelector('.cover .amp');
+let coverPainted=-1e4, coverFrom=0;
+window.paintCover=now=>{
+  if(now-coverPainted<30)return;
+  if(now-coverPainted>600)coverFrom=now;
+  coverPainted=now;
+  const w=endless.clientWidth, h=endless.clientHeight, dpr=Math.min(1.5,devicePixelRatio||1), ink=endlessInk;
+  if(!w)return;
+  if(endless.width!==Math.round(w*dpr)||endless.height!==Math.round(h*dpr)){endless.width=Math.round(w*dpr);endless.height=Math.round(h*dpr)}
+  const t=calm.matches?4:now/1000, since=calm.matches?99:(now-coverFrom)/1000, R=Math.min(w*.46,h*.4), cx=w/2;
+  let cy=joined.offsetHeight/2;
+  for(let el=joined;el&&!el.classList.contains('cover');el=el.offsetParent)cy+=el.offsetTop;
+  ink.setTransform(dpr,0,0,dpr,0,0);
+  ink.clearRect(0,0,w,h);
+  ink.lineCap=ink.lineJoin='round';
+  for(let s=0;s<LOOPS;s++){
+    const k=s/(LOOPS-1), sway=.17*Math.sin(t*.32+k*1.5), c=Math.cos(sway), n=Math.sin(sway);
+    for(let i=0;i<=STEPS;i++){
+      const a=i/STEPS*TAU+Math.PI/2, r=R*(.5+.62*k)*(1+.055*Math.sin(2*a-t*.9+k*4)), q=r/(1+Math.sin(a)**2);
+      const x=q*Math.cos(a), y=q*Math.sin(a)*Math.cos(a)*(1.75+.25*Math.sin(t*.45+k*2.4));
+      xs[i]=cx+x*c-y*n;
+      ys[i]=cy+x*n+y*c;
+    }
+    const tone=s%3===1?[214,128,112]:[200,144,66], drawn=Math.round(STEPS*smooth(clamp((since-.2-k*.7)/2.2)));
+    if(!drawn)continue;
+    ink.strokeStyle=`rgba(${tone},${(.3+.1*Math.sin(t*.7+s)).toFixed(3)})`;
+    ink.lineWidth=1;
+    trace(0,drawn,ink);
+    if(drawn<STEPS)continue;
+    // Light runs round and round, never reaching an end.
+    const head=Math.floor((t*.085+s*.381)%1*STEPS*4)/4;
+    for(let j=0;j<4;j++){
+      const to=Math.floor(head-j*2+STEPS)%STEPS;
+      ink.strokeStyle=`rgba(${tone.map(v=>Math.min(255,v+38))},${.8-.18*j})`;
+      ink.lineWidth=2.2-.4*j;
+      trace(to,Math.min(STEPS,to+2),ink);
+    }
+  }
+};
+
 // Spots of light thrown round the room by the mirrored ball.
 const flecks=Array.from({length:46},(_,i)=>({a:i*2.399,y:(i*.618)%1,size:3+i*7%6,tone:i%4}));
 function paintFlecks(night,now){
   if(night<.02)return;
   for(const f of flecks){
-    const a=f.a+now/2900, x=Math.sin(a), facing=Math.cos(a);
+    const a=f.a+now/1500, x=Math.sin(a), facing=Math.cos(a);
     if(facing<0)continue;
     auraInk.fillStyle=`rgba(${disco[f.tone].map(c=>Math.min(255,c+50))},${(night*.6*facing*(.6+.4*Math.sin(now/260+f.a*5))).toFixed(3)})`;
     auraInk.beginPath();
@@ -169,8 +211,8 @@ function onBall(lat,lon){
   return [x,y*leanCos-z*leanSin,y*leanSin+z*leanCos];
 }
 function paintBall(now){
-  // It spins quickly as it drops, then settles to a slow turn.
-  const size=ball.width, R=size*.485, turn=now/2300+7*Math.exp(-(performance.now()-enteredAt)/850), ink=ballInk, stars=[];
+  // It spins quickly as it drops, then settles to a lively turn.
+  const size=ball.width, R=size*.485, turn=now/750+7*Math.exp(-(performance.now()-enteredAt)/850), ink=ballInk, stars=[];
   ink.setTransform(1,0,0,1,size/2,size/2);
   ink.clearRect(-size/2,-size/2,size,size);
   ink.fillStyle='#1d1233';
@@ -235,16 +277,110 @@ function firework(x,y,tone){
   }
   sparksOn();
 }
+// Party poppers tumble from the ceiling of the dance floor and go off as they
+// fall, filling the air with foil confetti and paper streamers.
+const partyTones=['#ffd36a','#ff5fb4','#6fe0ff','#fff3c9','#b78bff','#ff8f62','#7df0b2'];
+const popperArt=[['#f0428f','#ffe3a0'],['#7a55f0','#ffcf5e'],['#12a9bd','#fff0c4'],['#f0803c','#fff0c4']].map(([body,band])=>{
+  const art=document.createElement('canvas'), ink=art.getContext('2d');
+  art.width=art.height=160;
+  ink.translate(80,80);ink.scale(1.6,1.6);
+  ink.save();
+  ink.beginPath();ink.moveTo(-19,-20);ink.lineTo(19,-20);ink.lineTo(2.5,40);ink.quadraticCurveTo(0,43,-2.5,40);ink.closePath();ink.clip();
+  ink.fillStyle=body;ink.fillRect(-30,-30,60,80);
+  ink.strokeStyle=band;ink.lineWidth=5;
+  for(let y=-34;y<50;y+=14){ink.beginPath();ink.moveTo(-24,y+14);ink.lineTo(24,y);ink.stroke()}
+  const sheen=ink.createLinearGradient(-19,0,19,0);
+  sheen.addColorStop(0,'rgba(40,0,50,.35)');sheen.addColorStop(.35,'rgba(255,255,255,.4)');sheen.addColorStop(.6,'rgba(255,255,255,0)');sheen.addColorStop(1,'rgba(40,0,50,.45)');
+  ink.fillStyle=sheen;ink.fillRect(-30,-30,60,80);
+  ink.restore();
+  ink.beginPath();ink.ellipse(0,-20,19.5,6.5,0,0,TAU);
+  ink.fillStyle='#4a1a4d';ink.fill();ink.strokeStyle='#ffdc86';ink.lineWidth=2.6;ink.stroke();
+  return art;
+});
+const partyRoom=()=>bits.length<(light?170:340);
+function confetti(x,y,vx,vy,curl){
+  if(!partyRoom())return;
+  bits.push({party:curl?'curl':'flake',x,y,vx,vy,age:0,life:15,r:curl?1:.75+Math.random()*.6,turn:Math.random()*TAU,spin:(Math.random()-.5)*(curl?2.4:6),
+    flip:4+Math.random()*7,tone:partyTones[Math.random()*partyTones.length|0],fall:150+Math.random()*130,slow:1.9});
+}
+function dropPopper(n){
+  if(!partyRoom())return;
+  bits.push({party:'popper',x:wide*(.07+.86*((n*.618+.1)%1)),y:-34,vx:(Math.random()-.5)*50,vy:120+Math.random()*90,age:0,life:15,
+    r:.62+Math.random()*.3,turn:(Math.random()-.5)*2.4,spin:(Math.random()<.5?-1:1)*(.7+Math.random()*1.5),tone:popperArt[n%popperArt.length],
+    bang:.3+Math.random()*1.1,fall:290,slow:1.4});
+  sparksOn();
+}
+function bang(b){
+  const a=b.turn-Math.PI/2, x=b.x+Math.cos(a)*26*b.r, y=b.y+Math.sin(a)*26*b.r;
+  b.fired=b.age;
+  b.vx-=Math.cos(a)*90;b.vy-=Math.sin(a)*90;
+  for(let i=0;i<(light?9:19);i++){
+    const way=a+(Math.random()-.5)*1.15, speed=130+Math.random()*330;
+    confetti(x,y,Math.cos(way)*speed,Math.sin(way)*speed,i%5===0);
+  }
+}
+let partyOf=0, dropped=0, nextPopper=0, nextFlake=0;
+function party(now){
+  const floor=scenes[3].classList, on=active===3&&floor.contains('onstage')&&floor.contains('in')&&!story.inert&&!reading&&!calm.matches;
+  if(!on){
+    if(partyOf)for(const b of bits)if(b.party)b.life=Math.min(b.life,b.age+.7);
+    partyOf=0;
+    return;
+  }
+  if(partyOf!==enteredAt){partyOf=enteredAt;dropped=0;nextPopper=now+800;nextFlake=now+700}
+  if(now>nextPopper){
+    dropPopper(dropped++);
+    nextPopper=now+(dropped<14?150:1250);
+  }
+  if(now>nextFlake){
+    const rush=now-enteredAt<3200;
+    for(let i=0;i<(rush?2:1);i++)confetti(Math.random()*wide,-12,(Math.random()-.5)*60,60+Math.random()*80,Math.random()<.16);
+    nextFlake=now+(rush?45:light?230:110);
+    sparksOn();
+  }
+}
+function paintParty(b,step,dpr){
+  const ink=sparkInk;
+  b.turn+=b.spin*step;
+  ink.globalAlpha=clamp((b.life-b.age)/.7);
+  const c=Math.cos(b.turn)*dpr*b.r, s=Math.sin(b.turn)*dpr*b.r;
+  if(b.party==='popper'){
+    if(b.fired===undefined&&b.age>b.bang)bang(b);
+    ink.setTransform(c,s,-s,c,b.x*dpr,b.y*dpr);
+    const flash=b.fired===undefined?0:1-(b.age-b.fired)/.22;
+    if(flash>0){
+      const r=24+44*(1-flash), glow=ink.createRadialGradient(0,-26,0,0,-26,r);
+      glow.addColorStop(0,`rgba(255,252,230,${flash})`);glow.addColorStop(.4,`rgba(255,214,120,${.6*flash})`);glow.addColorStop(1,'rgba(255,190,110,0)');
+      ink.fillStyle=glow;ink.fillRect(-r,-26-r,2*r,2*r);
+    }
+    ink.drawImage(b.tone,-50,-50,100,100);
+  }else if(b.party==='curl'){
+    ink.setTransform(c,s,-s,c,b.x*dpr,b.y*dpr);
+    ink.strokeStyle=b.tone;ink.lineWidth=2.4;
+    ink.beginPath();
+    for(let n=0;n<=16;n++)ink.lineTo(Math.sin(n*.95+b.age*b.flip)*4.6,(n-8)*2.1);
+    ink.stroke();
+  }else{
+    // Each piece of foil flutters, showing its bright and its shaded side.
+    const face=Math.cos(b.age*b.flip+b.x*.01);
+    b.x+=Math.sin(b.age*2.2+b.flip)*16*step;
+    ink.setTransform(c,s,-s*face,c*face,b.x*dpr,b.y*dpr);
+    if(face<0)ink.globalAlpha*=.68;
+    ink.fillStyle=b.tone;ink.fillRect(-4.6,-3.1,9.2,6.2);
+  }
+  ink.setTransform(dpr,0,0,dpr,0,0);
+}
 function paintSparks(now){
   const step=Math.min(.05,Math.max(0,now-sparkTime)/1000), dpr=sparks.width/wide;
   sparkTime=now;
   sparkInk.setTransform(dpr,0,0,dpr,0,0);
   sparkInk.clearRect(0,0,wide,tall);
-  bits=story.inert?[]:bits.filter(b=>(b.age+=step)<b.life);
+  bits=story.inert?[]:bits.filter(b=>(b.age+=step)<b.life&&!(b.party&&b.y>tall+40));
   for(const b of bits){
     const drag=Math.exp(-b.slow*step), left=1-b.age/b.life;
     b.vx*=drag;b.vy=b.vy*drag+b.fall*step;
     b.x+=b.vx*step;b.y+=b.vy*step;
+    if(b.party){paintParty(b,step,dpr);continue}
     sparkInk.globalAlpha=Math.min(1,left*2);
     sparkInk.fillStyle=sparkInk.strokeStyle=b.tone;
     sparkInk.beginPath();
@@ -303,6 +439,7 @@ function paintMagic(at,now){
     sunDisc.style.translate=`${(-tilt[0]*16).toFixed(1)}px ${(-tilt[1]*9).toFixed(1)}px`;
     templeLayer.style.translate=`${(tilt[0]*5).toFixed(1)}px 0`;
   }
+  party(now);
   // Fireworks greet the closing scene, then return every so often.
   if(active===scenes.length-1&&!story.inert&&!reading&&!calm.matches&&now-enteredAt>700&&now>celebrated){
     const [x,y,tone]=bursts[burst++%bursts.length];
@@ -312,3 +449,4 @@ function paintMagic(at,now){
 }
 
 layout();
+wakeBow();

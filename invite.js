@@ -131,6 +131,7 @@ function measureBow(){
   }
 }
 function placeSilk(t,now){
+  if(t<.2)window.paintCover?.(now);
   const rise=ease(t/.2), large=Math.min(main.clientWidth/330,innerHeight/560);
   const y=home.y+(innerHeight*.45-home.y)*rise;
   silkBox.style.transform=`translate3d(0,${(y-silkBox.offsetHeight*silk.KNOT).toFixed(1)}px,0)`;

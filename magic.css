@@ -13,6 +13,7 @@
 }
 .calligraphy text.shine{fill:url(#nameShine);stroke:none;animation:showShine .6s 2.6s both}
 @keyframes showShine{from{opacity:0}to{opacity:1}}
+#endless{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
 .cover .crest{animation:unfold 1.2s ease both}
 .cover .crest svg{animation:crestGlow 3.4s ease-in-out infinite alternate}
 @keyframes crestGlow{from{filter:drop-shadow(0 0 0 #ffc76600)}to{filter:drop-shadow(0 0 7px #ffc766)}}
