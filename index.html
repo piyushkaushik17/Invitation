@@ -7,9 +7,10 @@
   <title>Piyush and Samridhi</title>
   <link rel="preload" href="assets/script.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/palace-lake.svg" as="image">
-  <link rel="stylesheet" href="invite.css">
+  <link rel="stylesheet" href="invite.css?v=5.2">
+  <link rel="stylesheet" href="story.css?v=5.3">
   <script defer src="decor.js"></script>
-  <script defer src="invite.js"></script>
+  <script defer src="invite.js?v=5.3"></script>
 </head>
 <body>
   <audio id="score" autoplay loop preload="auto" src="assets/ishq-sufiana.m4a"></audio>
@@ -53,10 +54,9 @@
   </svg>
     <div id="landscape" aria-hidden="true">
       <img id="lake" src="assets/palace-lake.svg" alt="" width="1080" height="720">
-      <img id="bower" src="assets/rose-arch.svg" alt="" width="540" height="920">
+      <div id="aura"></div>
     </div>
     <div id="petals" aria-hidden="true"></div>
-    <div id="progress" aria-hidden="true"></div>
     <header>
       <button id="music" class="round" aria-pressed="true" aria-label="Mute music" title="Mute music">
         <svg aria-hidden="true"><use href="#audio"/></svg><i></i>
@@ -87,6 +87,9 @@
           </button>
         </div>
       </section>
+    <nav id="celebrations" aria-label="Celebration timeline" hidden>
+      <div class="thread" aria-hidden="true"><i id="traced"></i></div>
+    </nav>
     <div id="story" role="region" tabindex="0" aria-label="Wedding invitation. Swipe up for the next section." inert>
       <div id="track">
       <div id="stage">
@@ -105,22 +108,20 @@
           <div id="time" role="timer" aria-live="off"></div>
         </div>
         <button class="save secondary"><svg><use href="#calendar"/></svg>Save the dates</button>
-        <nav id="celebrations" aria-label="Jump to a celebration">
-          <p class="eyebrow">Our celebrations</p>
-          <div></div>
-        </nav>
       </section>
       <div id="timeline">
       <section class="lagan" aria-label="Lagan">
-        <div id="toran" aria-hidden="true"></div>
-        <div class="sunrise" aria-hidden="true"><div class="lamp-scene"><div id="mandala"></div><div id="diya"></div></div></div>
+        <div class="ceremony" aria-hidden="true">
+          <div id="toran"></div>
+          <div class="sunrise"><div class="lamp-scene"><div id="mandala"></div><div id="diya"></div></div></div>
+        </div>
         <h2>Lagan</h2>
         <p class="verse">A lamp is lit, a blessing given.<br>Our two families become one.</p>
         <div class="agenda" data-event="0"></div>
       </section>
       <section class="sangeet" aria-label="Sangeet">
-        <div id="lights" aria-hidden="true"></div>
         <div class="dance-floor" aria-hidden="true">
+          <div id="lights"></div>
           <div id="strings"></div>
           <div id="disco"></div>
           <div id="toast"></div>
