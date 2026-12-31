@@ -1,0 +1,135 @@
+/* Living scenery, line art, the Sangeet dance floor and the running lights. */
+#satin{position:fixed;left:0;right:0;top:0;width:min(100%,var(--width));margin:auto;height:420px;z-index:11;pointer-events:none;visibility:hidden;opacity:0;transition:opacity .7s}
+#satin.ready{opacity:1}
+#satin canvas{display:block;width:100%;height:100%}
+#shower{z-index:12}
+
+/* Cover lettering: written left to right in gold, then light passes over it. */
+.calligraphy svg{
+  width:calc(100% + .7em);margin:-.35em;padding:.35em;
+  -webkit-mask:linear-gradient(98deg,#000 50%,transparent 60%) 100% 0/250% 100% no-repeat;
+  mask:linear-gradient(98deg,#000 50%,transparent 60%) 100% 0/250% 100% no-repeat;
+  animation:penstroke 1.9s var(--wait) cubic-bezier(.4,.1,.5,1) both;
+}
+.calligraphy text.shine{fill:url(#nameShine);stroke:none;animation:showShine .6s 2.6s both}
+@keyframes showShine{from{opacity:0}to{opacity:1}}
+.cover .crest{animation:unfold 1.2s ease both}
+.cover .crest svg{animation:crestGlow 3.4s ease-in-out infinite alternate}
+@keyframes crestGlow{from{filter:drop-shadow(0 0 0 #ffc76600)}to{filter:drop-shadow(0 0 7px #ffc766)}}
+#bow+span{animation:invitePulse 2.2s 3s ease-in-out infinite alternate}
+@keyframes invitePulse{from{opacity:.62}to{opacity:1}}
+
+/* Sky */
+#sun i{position:absolute;inset:-32%;border-radius:50%;
+  background:repeating-conic-gradient(#ffdc9a00 0deg 7deg,#ffd48a4d 11deg,#ffdc9a00 15deg 22deg);
+  -webkit-mask-image:radial-gradient(closest-side,transparent 12%,#000 34%,transparent);mask-image:radial-gradient(closest-side,transparent 12%,#000 34%,transparent);
+  animation:spinRing 80s linear infinite;will-change:transform}
+#clouds,#aura,#flock,#floats{inset:0;width:100%;height:100%}
+#clouds i{position:absolute;left:0;width:78cqw;height:15svh;animation:driftAcross 46s linear infinite;will-change:transform;
+  background:radial-gradient(closest-side,#ffd9b8a6,transparent) 0 70%/52% 58% no-repeat,radial-gradient(closest-side,#fffdf8,#ffe6cf80 60%,transparent) 48% 20%/50% 88% no-repeat,radial-gradient(closest-side,#ffdcbd99,transparent) 100% 80%/55% 52% no-repeat}
+#clouds i:nth-child(1){top:7%;animation-delay:-9s}
+#clouds i:nth-child(2){top:31%;scale:.72;animation-duration:62s;animation-delay:-40s}
+#clouds i:nth-child(3){top:50%;scale:.9;animation-duration:54s;animation-delay:-27s;animation-direction:reverse}
+@keyframes driftAcross{from{transform:translate3d(-85cqw,0,0)}to{transform:translate3d(112cqw,0,0)}}
+#flock div{position:absolute;left:0;top:var(--y);display:flex;color:#7d4d3a;opacity:.5;animation:flyOver 27s var(--d) linear infinite;will-change:transform}
+#flock i{width:9px;height:5px;border-top:1.5px solid;border-radius:50%;transform-origin:right center;animation:wing .62s var(--f) ease-in-out infinite alternate}
+#flock i+i{animation-name:otherWing;transform-origin:left center}
+@keyframes flyOver{from{transform:translate3d(-12cqw,9svh,0) scale(var(--s))}50%{transform:translate3d(50cqw,-1svh,0) scale(var(--s))}to{transform:translate3d(114cqw,-9svh,0) scale(var(--s))}}
+
+/* Lake */
+#night{position:absolute;inset:0;opacity:0;background:linear-gradient(#5a2a70e6,#2b1149f2)}
+#glints i{position:absolute;height:2px;border-radius:50%;background:#fffbe8;animation:shimmer 3.6s var(--d) ease-in-out infinite alternate}
+#floats>div{position:absolute;left:0;top:0;will-change:transform}
+#floats svg{display:block;width:100%;overflow:visible;animation:bob 4.2s var(--d) ease-in-out infinite alternate;transform-origin:50% 100%}
+#floats .lamp-boat svg{animation-duration:3.3s}
+@keyframes bob{from{transform:translate(-5px,1px) rotate(-3deg)}to{transform:translate(6px,-2px) rotate(3deg)}}
+
+/* Sangeet: night falls and the colours keep changing. */
+#tints b{position:absolute;inset:-12%;opacity:0;will-change:opacity,transform}
+.party #tints b{animation:partyWash 9.6s linear infinite,partyMove 7s ease-in-out infinite alternate}
+#tints b:nth-child(1){background:radial-gradient(60% 42% at 20% 22%,#ff2f9ed1,transparent),radial-gradient(70% 40% at 88% 62%,#7a2cffd1,transparent)}
+#tints b:nth-child(2){background:radial-gradient(62% 40% at 82% 20%,#00b4f5c4,transparent),radial-gradient(70% 42% at 12% 64%,#d32bffc9,transparent);animation-delay:-7.2s,-2s!important}
+#tints b:nth-child(3){background:radial-gradient(64% 42% at 50% 14%,#ff8a2bbd,transparent),radial-gradient(70% 40% at 76% 70%,#ff2473c9,transparent);animation-delay:-4.8s,-4s!important}
+#tints b:nth-child(4){background:radial-gradient(60% 42% at 14% 26%,#4a4dffd1,transparent),radial-gradient(74% 40% at 82% 60%,#00c2b2ab,transparent);animation-delay:-2.4s,-5s!important}
+@keyframes partyWash{0%{opacity:0}25%{opacity:1}50%,100%{opacity:0}}
+@keyframes partyMove{from{transform:translate(-5%,-3%) scale(1)}to{transform:translate(5%,4%) scale(1.12)}}
+.sangeet{--ink:#ffe8f4;--muted:#e2cbee;--gold:#f3c878;text-shadow:0 1px 10px #22093f8c}
+.sangeet .title{text-shadow:none;filter:drop-shadow(0 0 9px #ff6cc78c)}
+.sangeet .primary{color:#421452;background:#ffe3a6;box-shadow:inset 0 0 0 4px #ffe3a6,inset 0 0 0 5px #a4692e80;text-shadow:none}
+.scene.sangeet .save{background:#ffffff1f;border-color:#ffdfa68c;text-shadow:none}
+.party .bead .label,.party .bead .label small{color:#ffe6c0}
+.bead .label,.bead .label small,#next{transition:color .7s}
+#next{transition:color .7s,opacity .7s,visibility .7s}
+.party #next{color:#ffe6c0}
+.party #next svg{filter:drop-shadow(0 0 4px #3c1458)}
+
+#disco{position:absolute;left:50%;top:0;width:calc(33*var(--a));margin-left:calc(-16.5*var(--a))}
+#disco .pendulum{filter:none;transform-origin:50% -60svh;animation:ballSwing 4.6s ease-in-out infinite alternate}
+#mirrorBall{display:block;width:100%;aspect-ratio:1;position:relative}
+.cable{position:absolute;left:50%;bottom:92%;width:2px;height:90svh;margin-left:-1px;background:linear-gradient(90deg,#8b7ba8,#fff,#6d5c8c)}
+#disco .halo{top:50%;width:175%;border:0;box-shadow:none;background:radial-gradient(closest-side,#ffc9f4b8,#c86bff59 45%,transparent);animation:lampGlow 1.1s ease-in-out infinite alternate!important}
+.in .descent{animation:ballDrop 2.3s .1s both}
+@keyframes ballDrop{
+  0%{transform:translateY(-62svh);animation-timing-function:cubic-bezier(.5,0,.85,.6)}
+  44%{transform:translateY(9%);animation-timing-function:cubic-bezier(.2,.6,.4,1)}
+  60%{transform:translateY(-15%);animation-timing-function:cubic-bezier(.6,0,.7,.6)}
+  74%{transform:translateY(5%);animation-timing-function:cubic-bezier(.3,.5,.5,1)}
+  87%{transform:translateY(-3%);animation-timing-function:ease-in-out}
+  100%{transform:none}
+}
+@keyframes ballSwing{from{transform:rotate(-1.1deg)}to{transform:rotate(1.1deg)}}
+.in :is(#lights,#strings){animation:showSoftly 1.2s 1s ease-out both}
+@keyframes showSoftly{from{opacity:0}}
+#lights{inset:calc(-14*var(--a)) calc(-12*var(--a)) calc(-20*var(--a))}
+#lights i{mix-blend-mode:screen;top:24%}
+#lights b{background:#ffe2a0b3}
+
+/* Champagne: a shake, the pop, the recoil, then a slow pour of foam. */
+@keyframes cheers{
+  0%,100%{transform:translate(-75%,12%) rotate(-18deg);opacity:0}
+  11%{transform:translate(2%,-1%) rotate(2deg);opacity:1}
+  14%{transform:none}16%{transform:rotate(-3deg)}18%{transform:rotate(3deg)}20%{transform:rotate(-4deg)}22%{transform:rotate(3.5deg)}
+  23.8%{transform:translate(-1%,1%) rotate(-2deg)}
+  25.4%{transform:translate(-6%,9%) rotate(-9deg);animation-timing-function:cubic-bezier(.2,.7,.3,1.3)}
+  32%{transform:translate(0,1%) rotate(1deg)}38%,72%{transform:none;opacity:1}
+  88%{transform:translate(-75%,12%) rotate(-18deg);opacity:0}
+}
+@keyframes pop{
+  0%,23.8%{transform:none;opacity:1;animation-timing-function:cubic-bezier(.1,.7,.5,1)}
+  33%{transform:translate(12px,-262px) rotate(430deg);opacity:1;animation-timing-function:cubic-bezier(.5,0,.9,.6)}
+  44%{transform:translate(92px,-150px) rotate(800deg);opacity:0}
+  100%{transform:translate(92px,-150px);opacity:0}
+}
+
+/* The current circle: two streaks of light race round its rim. */
+.race{position:absolute;inset:-13%;border-radius:50%;opacity:0;pointer-events:none;animation:spinRing 2.1s linear infinite;will-change:transform}
+.race>i{position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(#ffb93400 25%,#f2a83288 62%,#ffcf6b 88%,#fffbe6 99%,#ffb93400);
+  -webkit-mask-image:radial-gradient(closest-side,transparent 87%,#000 89%);mask-image:radial-gradient(closest-side,transparent 87%,#000 89%)}
+.race:after{content:"";position:absolute;left:50%;top:-1px;width:7px;height:7px;margin:-1.5px -3.5px;border-radius:50%;background:#fffdf0;box-shadow:0 0 5px 2px #ffc04d,0 0 12px 4px #ffae3388}
+.race+.race{inset:-27%;animation-duration:3.7s;animation-direction:reverse}
+.race+.race>i{scale:-1 1;opacity:.6}
+.race+.race:after{width:4px;height:4px;margin:0 -2px}
+.bead.now .orb{animation:orbGlow 1.6s ease-in-out infinite alternate}
+@keyframes orbGlow{to{box-shadow:inset 0 0 0 calc(.7*var(--u)) #fffdf6,inset 0 0 0 calc(.7*var(--u) + 1px) #dcb0698c,0 0 20px 3px #ffbd52b3}}
+.bead.now .orb>span{animation:markBeat 1.6s ease-in-out infinite alternate}
+@keyframes markBeat{to{transform:scale(1.09)}}
+#thread>svg .aglow{stroke:#ffc65c;stroke-width:9}
+#thread>svg .tail{stroke:#ffcf70;stroke-width:2.6}
+#thread>svg .tail+.tail{stroke-width:4.4}
+
+#sparks{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
+.closing-actions{gap:9px}
+.reader .in .descent{animation:none}
+
+@media(prefers-reduced-motion:reduce){
+  #sun i,#clouds i,#flock div,#floats svg,#glints i,.race,.bead.now .orb,.bead.now .orb>span,#disco .pendulum,.in .descent,.calligraphy svg,#bow+span{animation:none!important}
+  .calligraphy svg{-webkit-mask:none;mask:none}
+  .party #tints b{animation-duration:26s,60s}
+  #flock{display:none}
+}
+
+.lamp-scene:not(.onstage):before,.scene:not(.onstage) #disco .halo{animation-play-state:paused!important}
+/* A lighter version for phones that cannot keep up (see pace in magic.js). */
+.light #glints :nth-child(even),.light #flock>:nth-child(even),.light #petals>:nth-child(3n),.light #lights :nth-child(even){display:none}
+.light .bead.now .orb,.light #music{animation:none!important}

@@ -21,7 +21,7 @@
 .half>*{flex:none;max-width:100%}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #petals{z-index:0}
-.opened #petals b{opacity:.3}
+.opened #petals b{opacity:calc(.5*var(--sheer))}
 
 /* Type */
 .scene .eyebrow,.day{font-size:max(10px,2.75*var(--u));letter-spacing:.2em;line-height:1.5;color:#8d5f2a}
@@ -93,6 +93,7 @@
 .closing-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .closing-actions button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 16px;border:1px solid #c48d5385;border-radius:99px;background:#fffdf5e6;font-size:13.5px}
 .closing-actions svg{width:17px;height:17px}
+@media(max-width:345px){.closing-actions{gap:8px}.closing-actions button{padding:0 11px;gap:5px;font-size:12.5px}}
 
 /* Artwork */
 .scene:not(.family) .art{--a:calc(.88*var(--u));position:relative;height:calc(43*var(--a));width:calc(80*var(--a))}
@@ -105,7 +106,6 @@
 .scene:not(.family) #mandap{width:calc(77*var(--a))}
 #strings{position:absolute;inset:0 calc(-4*var(--a)) auto;opacity:.8}
 #strings svg{position:absolute;inset:0}
-#disco{position:absolute;left:50%;top:0;width:calc(49*var(--a));margin-left:calc(-24.5*var(--a))}
 #lights{position:absolute;inset:0;overflow:hidden;-webkit-mask-image:radial-gradient(closest-side,#000 30%,transparent);mask-image:radial-gradient(closest-side,#000 30%,transparent)}
 #lights i{position:absolute;top:18%;left:-20%;height:100%;width:140%;transform-origin:50% 0;animation:beam 3.4s ease-in-out infinite alternate;background:repeating-conic-gradient(from 6deg at 50% 0,#fa329440 0deg 7deg,transparent 8deg 17deg,#8a46fe40 18deg 26deg,transparent 27deg 39deg,#00c8fd33 40deg 45deg,transparent 46deg 60deg)}
 #lights i:nth-child(2){animation-direction:alternate-reverse;animation-duration:4.6s;opacity:.6}
@@ -121,7 +121,6 @@
 .in .rosette{transform-origin:center;transform-box:fill-box;animation:openFlower .78s var(--wait) ease-out both}
 .in .lamp{transform-origin:50% 100%;transform-box:fill-box;animation:lightLamp .9s .15s both}
 .in .canopy{animation:partDrapes 1.1s ease-in-out both}
-.in #disco svg{animation:lowerBall 1.4s cubic-bezier(.2,.78,.26,1.14) both}
 .in .halo{animation:halo 3.6s .4s both infinite}
 #mandap .flame{filter:drop-shadow(0 0 9px #ffb742)}
 
@@ -177,7 +176,7 @@
 #tints i:nth-child(1){opacity:1;background:linear-gradient(#fff6ea,#fffdf6 34%,#fff8ea 66%,#fbe3cb)}
 #tints i:nth-child(2){background:linear-gradient(#fff0e6,#fffcf6 36%,#fff4e6 66%,#fbd9c4)}
 #tints i:nth-child(3){background:linear-gradient(#fff0cf,#fffbee 36%,#fff3d6 66%,#fbd9a4)}
-#tints i:nth-child(4){background:linear-gradient(#efe2f5,#fcf7fc 36%,#f9ecf3 66%,#ecc6d3)}
+#tints i:nth-child(4){background:linear-gradient(#1c0b3a,#2c1150 40%,#451a5f 70%,#6b2b6b)}
 #tints i:nth-child(5){background:linear-gradient(#ffe7e2,#fffaf4 36%,#fff0e6 66%,#f8c9b6)}
 #tints i:nth-child(6){background:linear-gradient(#fff1dc,#fffcf3 34%,#fff3da 62%,#fbd2a3)}
 #sun{left:50%;top:0;width:60svh;height:60svh;margin:-30svh;border-radius:50%;background:radial-gradient(closest-side,#fff3c9 12%,#ffdf9f8c 34%,#ffe5b340 62%,transparent)}

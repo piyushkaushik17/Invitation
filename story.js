@@ -6,9 +6,15 @@ const finale=scenes.length-1;
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const smooth=x=>x<.5?4*x*x*x:1-(2-2*x)**3/2;
 const blend=(a,b,t)=>a+(b-a)*t;
+// A curve through every scene's value with no overshoot, so nothing changes
+// speed abruptly as one scene hands over to the next.
 const along=(list,at)=>{
-  const i=Math.max(0,Math.min(Math.floor(at),list.length-2));
-  return blend(list[i],list[i+1],at-i);
+  const last=list.length-1, i=Math.max(0,Math.min(Math.floor(at),last-1)), t=at-i;
+  const step=k=>k<0||k>=last?0:list[k+1]-list[k];
+  const slope=k=>{const a=step(k-1), b=step(k);return a*b<=0?0:2*a*b/(a+b)};
+  if(t<0||t>1)return blend(list[i],list[i+1],t);
+  const t2=t*t, t3=t2*t;
+  return list[i]*(2*t3-3*t2+1)+slope(i)*(t3-2*t2+t)+list[i+1]*(3*t2-2*t3)+slope(i+1)*(t3-t2);
 };
 
 // ---------------------------------------------------------------- Lettering
@@ -52,7 +58,7 @@ function splitText(el){
   el.replaceChildren(visual,spoken);
   el.dataset.label=label;
 }
-stage.querySelectorAll('[data-fx]').forEach(el=>{
+main.querySelectorAll('[data-fx]').forEach(el=>{
   if(/focus|bloom|reunite|weave|roll/.test(el.dataset.fx))splitText(el);
 });
 
@@ -64,19 +70,22 @@ const layers={
 const tints=[...byId('tints').children];
 const closeness=[.4,.46,.53,.6,.69,1];
 const shoreline=[.87,.885,.9,.917,.934,.95];
-let wide=0, tall=0, unit=4;
+// The side palaces grow too, but always stay whole inside the screen.
+const besides=[.38,.42,.455,.49,.525,.56];
+let wide=0, tall=0, unit=4, palaceWidth=0;
 function paintScenery(at){
   const size=along(closeness,at), shore=along(shoreline,at)*tall;
-  const apart=wide*along([.34,.37,.4,.435,.47,.52],at);
+  const side=along(besides,at), apart=Math.max(wide*.2,Math.min(wide*.5-6-palaceWidth*side/2,wide*.38));
   const put=(layer,x,y,s)=>layer.style.transform=`translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${s.toFixed(4)})`;
   put(layers.temple,0,shore+1,size);
-  put(layers.left,-apart,shore-tall*.004,size*.92);
-  put(layers.right,apart,shore-tall*.004,size*.92);
+  put(layers.left,-apart,shore-tall*.004,side);
+  put(layers.right,apart,shore-tall*.004,side);
   put(layers.water,0,shore,1);
   put(layers.hills,0,shore+1,.8+size*.35);
   put(layers.mist,0,shore,.8+size*.4);
   put(layers.sun,0,shore-tall*.17*size,.45+size*.6);
   tints.forEach((tint,i)=>{if(i)tint.style.opacity=clamp(at-i+1)});
+  window.paintLake?.(at,shore);
 }
 
 // ----------------------------------------------------------- Golden thread
@@ -93,15 +102,15 @@ const beads=[
   const button=document.createElement('button');
   button.className='bead';
   button.setAttribute('aria-label',`Go to ${bead.scene===finale?'our closing note':bead.name}`);
-  button.innerHTML=`<span class="orb">${wreath}<span>${bead.mark}</span></span><span class="label">${bead.name}<small>${bead.note}</small></span>`;
+  button.innerHTML=`<span class="orb">${wreath}<i class="race"><i></i></i><i class="race"><i></i></i><span>${bead.mark}</span></span><span class="label">${bead.name}<small>${bead.note}</small></span>`;
   button.onclick=()=>go(bead.scene);
   thread.append(button);
-  return {...bead,button,orb:button.querySelector('.orb'),label:button.querySelector('.label'),small:button.querySelector('small')};
+  return {...bead,button,orb:button.querySelector('.orb'),label:button.querySelector('.label'),small:button.querySelector('small'),races:[...button.querySelectorAll('.race')]};
 });
 const threadArt=thread.querySelector('svg');
 const pearls=thread.querySelector('.pearls');
 const travelled=[...thread.querySelectorAll('.travelled')];
-const comet=thread.querySelector('.comet');
+const comet=thread.querySelector('.comet'), aglow=thread.querySelector('.aglow'), tails=[...thread.querySelectorAll('.tail')];
 let poses=[];
 function measureThread(){
   const box=stage.getBoundingClientRect();
@@ -132,7 +141,9 @@ function paintThread(at,now){
   thread.style.opacity=shown;
   thread.style.visibility=shown>.01?'visible':'hidden';
   if(shown<=.01)return;
-  const lift=unit*3.3;
+  // Between scenes a wave runs down the thread and settles again.
+  const swell=Math.sin(Math.PI*(at-Math.floor(at)))**2;
+  const lift=unit*(3.3+2.6*swell);
   const phase=pose.wave+(calm.matches?0:.32*Math.sin(now/1900));
   const height=x=>pose.y+lift*(Math.sin((x-pose.x)/pose.w*5.6+phase)-Math.sin(phase));
   const from=pose.x-pose.w/2-4, to=pose.x+pose.w/2+4;
@@ -153,6 +164,8 @@ function paintThread(at,now){
   pearls.setAttribute('stroke-dashoffset',drift);
   const gold=path(from,Math.min(reached,to));
   travelled.forEach(line=>line.setAttribute('d',gold));
+  aglow.setAttribute('d',gold);
+  aglow.setAttribute('opacity',.26+.12*Math.sin(now/700)+.3*swell);
   travelled[1].setAttribute('stroke-dasharray',`0 ${unit*3.8}`);
   travelled[1].setAttribute('stroke-dashoffset',drift);
 
@@ -162,14 +175,22 @@ function paintThread(at,now){
   const x=blend(from,goal,smooth(run));
   const twinkle=1+.35*Math.sin(now/90);
   comet.setAttribute('transform',`translate(${x.toFixed(1)} ${height(x).toFixed(1)}) rotate(${now/14%360}) scale(${(unit*.21*twinkle).toFixed(2)})`);
-  comet.setAttribute('opacity',Math.sin(Math.PI*run)**.6*(calm.matches?0:1));
+  const seen=Math.sin(Math.PI*run)**.6*(calm.matches?0:1);
+  comet.setAttribute('opacity',seen);
+  tails.forEach((tail,i)=>{
+    tail.setAttribute('d',path(Math.max(from,x-unit*(4+i*5)*Math.sin(Math.PI*run)),x));
+    tail.setAttribute('opacity',seen*(.75-.22*i));
+  });
 
   beads.forEach((bead,i)=>{
-    const away=Math.min(1,Math.abs(i-pose.at));
+    const away=ease(Math.abs(i-pose.at));
     const px=pose.x+(i-pose.at)*pose.gap;
     const size=blend(1-.5*away,1.08,pose.overview);
     const passing=pose.overview*Math.max(0,1-Math.abs(x-px)/(unit*9))*.12;
     const visible=clamp((.57-Math.abs(px-pose.x)/pose.w)/.1);
+    // In the overview the light calls on each celebration in turn.
+    const lit=Math.max(pose.overview*ease(1-Math.abs(x-px)/(unit*17)),(1-away)**2*(1-pose.overview));
+    bead.races.forEach(race=>{race.style.opacity=lit;race.style.visibility=lit>.02?'visible':'hidden'});
     bead.button.style.transform=`translate3d(${px.toFixed(1)}px,${height(px).toFixed(1)}px,0)`;
     bead.button.style.opacity=visible;
     bead.button.style.visibility=visible>.05?'visible':'hidden';
@@ -258,6 +279,7 @@ let position=0, flight=null, frameId=0, painted=0, camera=-1;
 function fly(to,duration){flight={from:position,to,start:performance.now(),duration}}
 function frame(now){
   frameId=requestAnimationFrame(frame);
+  window.pace?.(now,!flight&&!drag&&!swarm);
   if(flight){
     const t=clamp((now-flight.start)/flight.duration);
     position=blend(flight.from,flight.to,smooth(t));
@@ -266,6 +288,7 @@ function frame(now){
   painted=now;
   if(camera!==position){paintScenery(position);camera=position}
   if(!reading){paintThread(position,now);paintDust(now)}
+  window.paintMagic?.(position,now);
 }
 function run(){
   cancelAnimationFrame(frameId);
@@ -316,7 +339,7 @@ function go(n){
   spoken.textContent=to.getAttribute('aria-label');
   release(from,to);
   glow.classList.remove('flare');void glow.offsetWidth;glow.classList.add('flare');
-  fly(n,1500+180*(steps-1));
+  fly(n,1750+180*(steps-1));
   later(()=>enter(to),400);
   later(()=>{leaveStage(from);syncSpray()},620);
   later(()=>{
@@ -349,7 +372,9 @@ function layout(){
   unit=beads[0].orb.offsetWidth/12||wide/100;
   const dpr=Math.min(2,devicePixelRatio||1);
   dust.width=Math.round(wide*dpr);dust.height=Math.round(tall*dpr);
+  palaceWidth=layers.left.offsetWidth;
   swarm=null;inkPoints.clear();camera=-1;
+  window.fitMagic?.();
   if(!reading)measureThread();
   setActive(active);
 }
@@ -399,7 +424,7 @@ function drop(e,cancelled){
   if(!moved)return;
   const quick=Math.abs(travel)/Math.max(1,e.timeStamp-at)>.35&&Math.abs(travel)>22;
   const target=active+Math.sign(travel);
-  if(!cancelled&&(quick||Math.abs(travel)>48)&&target>=0&&target<=finale){go(target);return}
+  if(!cancelled&&(quick||Math.abs(travel)>48)&&target>=0&&target<=finale){buzz(22);go(target);return}
   if(locked||flight)return;
   const scene=scenes[active];
   scene.classList.add('settling');

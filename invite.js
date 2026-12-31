@@ -115,91 +115,54 @@ score.onseeked=()=>{
 
 const clamp=x=>Math.min(1,Math.max(0,x));
 const ease=x=>{const v=clamp(x);return v*v*(3-2*v)};
-const veil=byId('veil'),ribbon=byId('ribbon');
-const bow=byId('open').querySelector('svg');
+const veil=byId('veil'), bow=byId('bow');
+// One piece of silk is used for the cover and the opening. On the cover it
+// follows the space kept for it; as it is untied it moves to the middle.
+const calmly=matchMedia('(prefers-reduced-motion:reduce)');
+let home={y:0,scale:1}, tension=0, pressed=false, bowFrame=0, silkSize='';
 function measureBow(){
-  const rect=bow.getBoundingClientRect();
-  veil.style.setProperty('--origin',`${rect.top+rect.height/2-innerHeight/2}px`);
-  veil.style.setProperty('--size',rect.width/main.clientWidth);
+  const rect=bow.getBoundingClientRect(), w=main.clientWidth;
+  home={y:rect.top+rect.height*.36,scale:rect.height/166};
+  const h=Math.round(Math.min(innerHeight,Math.max(w*1.55,420)));
+  if(silkSize!==`${w} ${h}`){
+    silkSize=`${w} ${h}`;
+    silkBox.style.height=`${h}px`;
+    silk.fit(w,h);
+  }
 }
+function placeSilk(t,now){
+  const rise=ease(t/.2), large=Math.min(main.clientWidth/330,innerHeight/560);
+  const y=home.y+(innerHeight*.45-home.y)*rise;
+  silkBox.style.transform=`translate3d(0,${(y-silkBox.offsetHeight*silk.KNOT).toFixed(1)}px,0)`;
+  silk.draw(t,calmly.matches?0:now/1000,home.scale+(large-home.scale)*rise);
+}
+function restBow(now){
+  bowFrame=0;
+  if(opening||!story.inert||document.hidden)return;
+  measureBow();
+  tension+=((pressed?.1:0)-tension)*.16;
+  silkBox.style.visibility='visible';
+  // Pressing the bow tightens the silk without moving it off its place.
+  placeSilk(0,now);
+  if(tension>.002)silk.draw(tension,calmly.matches?0:now/1000,home.scale);
+  if(!calmly.matches||pressed||tension>.002)bowFrame=requestAnimationFrame(restBow);
+}
+function wakeBow(){if(!bowFrame)bowFrame=requestAnimationFrame(restBow)}
+document.addEventListener('visibilitychange',wakeBow);
+addEventListener('scroll',wakeBow,{passive:true});
+new ResizeObserver(wakeBow).observe(main);
+document.fonts.ready.then(()=>{silkBox.classList.add('ready');wakeBow()});
 
-// The sash, hanging tail and folded loop have independent satin highlights.
-const mirrored='translate(400 0) scale(-1 1)';
-ribbon.innerHTML=repeat(2,i=>group(i?mirrored:'translate(0 0)',`
-  <path class="band" fill="url(#sash)"/>
-  <g class="embroidery">${repeat(13,j=>group(`translate(${j*14} 68)`,
-    line('M-7 0L0 -4L7 0L0 4Z','#ecc481',.8)+dot(0,0,1.25,'#ffdc8c')))}</g>`))+
-  repeat(2,i=>group(i?mirrored:'translate(0 0)',`
-  <g class="strand">
-    <path class="tail" fill="url(#satin)" stroke="#8d2339" stroke-width=".75"/>
-    <path class="seam" stroke="#ffdfa2" stroke-width="1.65" stroke-dasharray="3 1.4" fill="none"/>
-    <path class="crease" stroke="#f69e9d" stroke-width="2.5" fill="none"/>
-    <g class="fold">
-      <path fill="url(#loopSilk)" d="M0 58C46 40 92 -16 119 18C140 43 124 94 92 98C59 103 26 83 0 77Z"/>
-      <path fill="url(#lining)" d="M6 65C44 45 100 5 112 35C128 70 74 90 6 65"/>
-      <path fill="url(#satin)" d="M3 62C41 44 87 12 112 35C107 16 91 9 69 22C46 34 20 50 3 62"/>
-      <path fill="url(#satin)" d="M1 61C47 60 93 101 123 46C132 83 101 107 68 97C34 92 29 76 0 78Z"/>
-      <path fill="#ffb0a7" opacity=".55" d="M4 62Q88 91 106 66Q90 94 4 62M8 59C54 36 103 -19 120 25C96 -10 53 45 8 59Z"/>
-      ${line('M7 72Q39 69 76 92M7 59Q45 38 78 22','#610d2899',2.1)}
-      ${line('M3 65C45 61 95 102 123 45M3 57C42 45 93 -13 118 21','#ffd289',1.65)}
-      ${line('M8 76C42 78 96 128 121 68M18 53Q69 26 87 24','#efb875',1)}
-      ${repeat(9,j=>dot(20+j*10,66+Math.sin(j*.32)*8,1.2,'#ffe8a6'))}
-    </g>
-  </g>`))+
-  `<g id="jewel">
-    ${dot(0,0,22,'url(#foil)')}${dot(0,0,20,'#8f4529')}
-    ${repeat(10,i=>group(`rotate(${i*36})`,
-      shape('M0 -21Q-9 -16 0 -8Q9 -16 0 -21','url(#pearl)')+dot(0,-22,2.35,'url(#pearl)')))}
-    ${dot(0,0,10,'url(#brass)')}${dot(0,0,8,'url(#rubyStone)')}
-    <g class="pendant">${line('M0 22V35',gold,1.5)}${dot(0,28,2,'url(#pearl)')}
-      ${shape('M0 32C-16 52 16 52 0 32','url(#pearl)')}</g>
-    <path class="gleam" transform="translate(-12 -14)" fill="#fffcec" d="M0 -11Q1 -1 10 0Q1 1 0 11Q-1 1 -10 0Q-1 -1 0 -11"/></g>`;
-const strands=[...ribbon.querySelectorAll('.strand')];
-const bands=ribbon.querySelectorAll('.band');
-const braid=ribbon.querySelectorAll('.embroidery');
-function pullStrand(strand,t,i){
-  const loosen=ease((t-.18-i*.085)/.31);
-  const slip=ease((t-.405-i*.08)/.23);
-  const pull=ease((t-.54-i*.065)/.17);
-  const swing=Math.sin(Math.PI*slip);
-  const x=200-18*loosen-54*slip-265*pull;
-  const y=68+(i?1:-1)*swing*25;
-  const w=1-loosen+.12*Math.sin(loosen*Math.PI);
-  strand.querySelector('.fold').setAttribute('transform',
-    `translate(${x} ${y}) rotate(${(i?3:-3)-loosen*39}) scale(${w} ${w*(1-.4*loosen)}) translate(0 -68)`);
-  bands[i].setAttribute('d',`M-94 54 Q${x-74} 54 ${x+2} ${y-10}v20 Q${x-70} 82 -94 82Z`);
-  braid[i].setAttribute('transform',`translate(${x-200} 0)`);
-  braid[i].setAttribute('opacity',1-slip);
-  const endX=x-91-9*i+178*slip;
-  const endY=y+78+12*loosen-89*slip-6*i;
-  const curve=`M${x} ${y} C${x-44+78*slip} ${y+21} ${endX+77-93*slip} ${endY+12-21*swing} ${endX} ${endY}`;
-  const fold=`C${endX+55-86*slip} ${endY-21} ${x-41+65*slip} ${y-7} ${x+3} ${y-12}`;
-  strand.querySelector('.tail').setAttribute('d',`${curve} l17 -13 -12 -16 ${fold}Z`);
-  strand.querySelector('.crease').setAttribute('d',`M${x-12} ${y+1}Q${x-44} ${y+40} ${endX+9} ${endY-20}`);
-  strand.querySelector('.crease').setAttribute('opacity',.61*(1-slip));
-  strand.querySelector('.seam').setAttribute('d',curve);
-}
-strands.forEach((s,i)=>pullStrand(s,0,i));
-byId('jewel').setAttribute('transform','translate(200 68)');
-// Keep the inline bow visible until all its detailed artwork is ready.
-bow.replaceChildren(...Array.from(ribbon.children,child=>{
-  const copy=child.cloneNode(true);
-  copy.removeAttribute('id');
-  return copy;
-}));
-function drawKnot(t){
-  const rise=ease(t/.19),pull=ease((t-.19)/.44);
-  const retract=ease((t-.59)/.22), split=ease((t-.655)/.345);
-  strands.forEach((s,i)=>pullStrand(s,t,i));
-  const release=ease((t-.245)/.22);
-  byId('jewel').setAttribute('transform',`translate(200 ${68-44*release}) scale(${1-release}) rotate(${release*140})`);
-  veil.style.setProperty('--rise',rise);
-  veil.style.setProperty('--split',`${split*108}%`);
+function drawKnot(t,now=performance.now()){
+  const pull=ease((t-.14)/.4);
+  placeSilk(t,now);
+  veil.style.setProperty('--rise',ease(t/.2));
+  veil.style.setProperty('--split',`${ease((t-.62)/.36)*108}%`);
   veil.style.setProperty('--turn',`${t*75}deg`);
   veil.style.setProperty('--glow',Math.sin(Math.PI*pull));
-  veil.style.setProperty('--fade',1-ease((t-.57)/.15));
-  veil.style.setProperty('--retract',retract);
-  veil.style.setProperty('--paper-rise',ease(t/.09));
+  veil.style.setProperty('--fade',1-ease((t-.54)/.15));
+  veil.style.setProperty('--retract',ease((t-.6)/.24));
+  veil.style.setProperty('--paper-rise',ease(t/.12));
 }
 const cover=document.querySelector('.cover');
 function reveal(){
@@ -210,10 +173,25 @@ function reveal(){
   tale.open();
   story.focus({preventScroll:true});
 }
+// iPhones have no vibration for web pages, but recent ones give a light tick
+// when a switch is flipped, so an unseen switch stands in for it.
+function buzz(pattern){
+  if(navigator.vibrate){navigator.vibrate(pattern);return}
+  const label=document.createElement('label'), tick=document.createElement('input');
+  label.style.display='none';
+  tick.type='checkbox';
+  tick.setAttribute('switch','');
+  label.append(tick);
+  document.head.append(label);
+  label.click();
+  label.remove();
+}
 function untie(){
   if(opening||!story.inert)return;
   measureBow();
   opening=true;
+  cancelAnimationFrame(bowFrame);bowFrame=0;pressed=false;
+  buzz([14,60,22]);
   byId('shower').classList.add('blooming');
   setTimeout(()=>byId('shower').classList.remove('blooming'),6600);
   main.classList.add('opening');
@@ -221,13 +199,14 @@ function untie(){
   const start=performance.now();
   let revealed=false;
   function step(now){
-    const t=clamp((now-start)/3450);
-    drawKnot(t);
+    const t=clamp((now-start)/4000);
+    drawKnot(t,now);
     if(!revealed&&t>=.6){reveal();revealed=true}
     if(t>=.8&&!main.classList.contains('together')){main.classList.add('together');tale.begin()}
     if(t<1){requestAnimationFrame(step);return}
     document.documentElement.classList.remove('untying');
     main.classList.remove('opening');
+    silkBox.style.visibility='hidden';
     opening=false;
   }
   step(start);
@@ -235,12 +214,12 @@ function untie(){
 // A swipe that starts on the ribbon must never count as an intentional tap.
 const openKnot=byId('open');
 let press,dragged=false;
-openKnot.onpointerdown=e=>{press=[e.clientX,e.clientY];dragged=false};
+openKnot.onpointerdown=e=>{press=[e.clientX,e.clientY];dragged=false;pressed=true;wakeBow()};
 openKnot.onpointermove=e=>{
-  if(press&&Math.hypot(e.clientX-press[0],e.clientY-press[1])>9)dragged=true;
+  if(press&&Math.hypot(e.clientX-press[0],e.clientY-press[1])>9){dragged=true;pressed=false}
 };
-openKnot.onpointercancel=()=>{press=null;dragged=true};
-openKnot.onpointerup=()=>{press=null};
+openKnot.onpointercancel=()=>{press=null;dragged=true;pressed=false};
+openKnot.onpointerup=openKnot.onpointerleave=()=>{press=null;pressed=false};
 openKnot.onclick=e=>{if(!dragged||!e.detail)untie()};
 
 byId('toTop').onclick=()=>tale.go(0);
@@ -252,11 +231,11 @@ byId('replay').onclick=()=>{
   byId('shower').classList.remove('blooming');
   main.insertBefore(cover,story);
   window.scrollTo(0,0);
+  wakeBow();
   openKnot.focus({preventScroll:true});
 };
 
 cover.classList.add('onstage','seen');
-cover.querySelector('.verse').classList.add('seen');
 const partyScene=document.querySelector('.sangeet');
 document.addEventListener('visibilitychange',()=>syncSpray());
 // Spray follows the same clock as the cork and bottle recoil. Each droplet
@@ -282,6 +261,30 @@ function drawSpray(seconds){
     if(t<0||t>2.7)return;
     ctx.save();
     ctx.translate(112,281);
+    // The pop: a flash, then a cloud of cold mist rolling off the neck.
+    if(t>=0&&t<.3){
+      const flash=1-t/.3, r=30+t*330, light=ctx.createRadialGradient(8,-14,0,8,-14,r);
+      light.addColorStop(0,`rgba(255,255,240,${.95*flash})`);light.addColorStop(.4,`rgba(255,222,140,${.5*flash})`);light.addColorStop(1,'rgba(255,210,120,0)');
+      ctx.fillStyle=light;ctx.fillRect(8-r,-14-r,2*r,2*r);
+    }
+    for(let i=0;i<9;i++){
+      const age=t-i*.045;
+      if(age<0||age>1.5)continue;
+      const r=14+age*(62+i%3*16), x=age*(70+i*17)*.8, y=-age*(150-i*9)+age*age*26, puff=ctx.createRadialGradient(x,y,0,x,y,r);
+      puff.addColorStop(0,`rgba(255,250,236,${.34*(1-age/1.5)})`);puff.addColorStop(1,'rgba(255,250,236,0)');
+      ctx.fillStyle=puff;ctx.fillRect(x-r,y-r,2*r,2*r);
+    }
+    // Confetti thrown up with the cork turns as it falls.
+    for(let i=0;i<34&&t>0;i++){
+      const a=.42+Math.sin(i*12.9)*.75, speed=330+i*53%240, drag=1-Math.exp(-t*1.9);
+      ctx.save();
+      ctx.translate(Math.sin(a)*speed*drag*.62+Math.sin(t*5+i)*7,-Math.cos(a)*speed*drag*.8+95*t*t);
+      ctx.rotate(t*(3+i%4)+i);ctx.scale(1,Math.cos(t*(7+i%5)+i));
+      ctx.globalAlpha=clamp((2.6-t)*1.6);
+      ctx.fillStyle=['#ffd36a','#ff5fb4','#8fe6ff','#fff3c9','#c79bff'][i%5];
+      ctx.fillRect(-4.5,-3,9,6);
+      ctx.restore();
+    }
     ctx.lineCap='round';
     for(const p of particles){
       const age=t-p.at;

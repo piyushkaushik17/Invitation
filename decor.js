@@ -15,6 +15,12 @@ document.querySelector('defs').insertAdjacentHTML('beforeend',`
   ${grad('ball','#ede5ff','#864ca0')}
   <linearGradient id="glass"><stop stop-color="#162f2b"/><stop offset=".28" stop-color="#628472"/><stop offset=".45" stop-color="#234940"/><stop offset="1" stop-color="#0a2020"/></linearGradient>
   <linearGradient id="foil"><stop stop-color="#ad631d"/><stop offset=".32" stop-color="#ffefaa"/><stop offset="1" stop-color="#b77b2f"/></linearGradient>
+  <linearGradient id="nameShine" gradientUnits="userSpaceOnUse" x1="-160" x2="-40" y1="0" y2="30">
+    <stop stop-color="#f3c878" stop-opacity="0"/><stop offset=".42" stop-color="#e0a548"/><stop offset=".5" stop-color="#fff3cf"/><stop offset=".58" stop-color="#e0a548"/><stop offset="1" stop-color="#f3c878" stop-opacity="0"/>
+    <animateTransform attributeName="gradientTransform" type="translate" values="0 0;520 0;520 0" keyTimes="0;.38;1" dur="5.6s" begin="2.6s" repeatCount="indefinite"/></linearGradient>
+  <linearGradient id="bottleGlass"><stop stop-color="#04140f"/><stop offset=".1" stop-color="#1d4a38"/><stop offset=".2" stop-color="#8fbf9c"/><stop offset=".27" stop-color="#2b6248"/><stop offset=".55" stop-color="#0f3527"/><stop offset=".84" stop-color="#07211a"/><stop offset=".93" stop-color="#4f8a6c"/><stop offset="1" stop-color="#03110d"/></linearGradient>
+  <linearGradient id="bottleFoil"><stop stop-color="#7c4a14"/><stop offset=".2" stop-color="#fff0b8"/><stop offset=".36" stop-color="#d9a243"/><stop offset=".62" stop-color="#9c6420"/><stop offset=".86" stop-color="#f1cb74"/><stop offset="1" stop-color="#6d3f10"/></linearGradient>
+  <linearGradient id="corkSkin"><stop stop-color="#8f5a2c"/><stop offset=".35" stop-color="#e9bd86"/><stop offset="1" stop-color="#9a6533"/></linearGradient>
   <linearGradient id="paint" x2="0" y2="1"><stop stop-color="var(--stone)"/><stop offset="1" stop-color="var(--wall)"/></linearGradient>
   <linearGradient id="water" x2="0" y2="1"><stop stop-color="var(--water)"/><stop offset="1" stop-color="var(--paper)"/></linearGradient>`);
 
@@ -60,12 +66,15 @@ const palace=place(218,275,1,pavilion(253,55,10))+place(220,169,1,pavilion(124,1
   place(220,249,1,pavilion(167,82,5))+place(450,290,1,pavilion(45,40,2))+
   repeat(16,j=>place(6+j*32,330,.28+(j*17%9)/24,tree))+
   place(29,329,1.6,tree)+place(79,329,1.17,tree)+place(365,329,1.2,tree)+place(399,329,.94,tree)+
-  line('M0 331H504','var(--tree)',6);
-const skyline=art('0 0 525 395',palace+group('translate(0 665) scale(1 -1)',palace,'reflection'));
+  line('M-10 331H504','var(--tree)',6);
+const skyline=art('-24 0 549 395',palace+group('translate(0 665) scale(1 -1)',palace,'reflection'));
 byId('palace').innerHTML=`<div class="hills"></div><div class="lake"></div><div class="city left">${skyline}</div><div class="city right">${skyline}</div>
   <div class="ripples">${repeat(42,i=>`<i style="left:${i*23%100}%;top:${i*71%100}%;width:${1+i%6}%;animation-delay:-${i*.33}s"></i>`)}</div>`;
 byId('birds').innerHTML=repeat(5,i=>`<div style="--x:${[0,26,60,14,52][i]}%;--y:${[25,4,42,71,90][i]}%;--s:${[1,.68,.85,.55,.46][i]};--d:${-i*.6}s"><i></i><i></i></div>`);
-byId('petals').innerHTML=repeat(10,i=>`<b style="left:${(37*i)%103}%;--fall:${8+i%7}s;--delay:-${i*1.27}s;width:${7+i%9}px"><i></i></b>`);
+byId('petals').innerHTML=repeat(19,i=>{
+  const whole=i%4===3, size=whole?15+i%6:8+i*5%10;
+  return `<b class="${whole?'whole':''}" style="left:${(37*i+i%3*5)%103}%;--fall:${9+i*3%8}s;--delay:-${(i*1.27+i%5).toFixed(2)}s;--sheer:${[1,.72,.88][i%3]};width:${size}px"><i>${whole?`<svg viewBox="0 0 100 100"><use href="#blossom${[1,2,0,4][(i>>2)%4]}"/></svg>`:''}</i></b>`;
+});
 
 // Draw the contours in gold before the calligraphy fills with burgundy ink.
 for(const name of document.querySelectorAll('.calligraphy')){
@@ -73,6 +82,7 @@ for(const name of document.querySelectorAll('.calligraphy')){
   const width=word==='Samridhi'?340:275;
   name.innerHTML=art(`0 0 ${width} 100`,`
     <text x="50%" y="81" text-anchor="middle">${word}</text>
+    <text class="shine" x="50%" y="81" text-anchor="middle">${word}</text>
     <path class="flourish" pathLength="1" d="M12 98Q${width*.4} 80 ${width*.76} 101Q${width} 110 ${width-7} 95Q${width-13} 86 ${width-29} 99Q${width-37} 109 ${width-14} 111"/>
     <path class="pen-star" d="M0 -11Q1 0 9 0Q1 1 0 11Q-1 1 -9 0Q-1 0 0 -11"/>`);
 }
@@ -127,19 +137,6 @@ const diya=shape('M-60 0Q0 16 60 0Q49 36 0 36Q-49 36 -60 0Z','url(#foil)')+
 const laganArt=art('0 0 240 138',place(120,80,1.24,`<g class="lamp">${diya}</g>`)+
   repeat(8,i=>place(i<4?20+i*18:164+(i-4)*18,110+i%2*10,.33,
     `<g class="rosette" style="--wait:${.25+Math.abs(i-3.5)*.13}s">${flower(i%2)}</g>`)));
-const discoArt=art('0 0 240 138',`
-  <defs><clipPath id="sphere"><circle cx="120" cy="74" r="57"/></clipPath>
-    <radialGradient id="orb" cx=".32" cy=".29" r=".72">
-      <stop stop-color="#fff"/><stop offset=".36" stop-color="#fff" stop-opacity=".1"/>
-      <stop offset=".84" stop-color="#381b66" stop-opacity=".27"/><stop offset="1" stop-color="#24104c" stop-opacity=".82"/>
-    </radialGradient></defs>
-  ${line('M120 0V23',gold,2)}${dot(120,74,58,'url(#ball)')}
-  <g clip-path="url(#sphere)"><g class="mirrors">${repeat(14,y=>repeat(20,x=>`<rect x="${40+x*10}" y="${12+y*10}" width="9" height="9" rx="1" fill="${['#854999','#efd2fc','#c282c6','#ffe9bf','#f7fbff','#b197e9'][(x%4*7+y*23+y*(x%4))%6]}"/>`))}</g>
-    ${dot(120,74,57,'url(#orb)')}
-  </g>`+repeat(10,i=>place([90,128,164,79,137,117,154,101,149,72][i],[46,28,81,95,113,63,47,92,74,66][i],.5+i%3*.18,
-    `<g class="mirror-flash" style="--d:${-i*.37}s">${shape('M0 -23L2 -3L15 -12L4 -2L23 0L4 2L12 12L2 4L0 23L-2 4L-12 12L-4 2L-23 0L-4 -2L-12 -12L-2 -3Z','#fff')}${dot(0,0,3,'#fff')}</g>`))+
-  repeat(7,i=>place([43,68,82,145,170,206,159][i],[75,31,95,49,92,62,15][i],.43+i%3*.26,
-    `<g class="twinkle">${shape('M0 -21Q0 0 17 0Q0 0 0 21Q0 0 -17 0Q0 0 0 -21',i%2?'white':'#cf97cf')}</g>`)));
 const lace=art('-160 -160 320 320',repeat(32,i=>group(`rotate(${i*11.25})`,
   line('M0 -80Q-24 -110 0 -147Q24 -110 0 -80M0 -95Q-11 -113 0 -133Q11 -113 0 -95',gold,1.2)+
   dot(0,-152,2.3,gold)+dot(0,-119,2,gold)))+
@@ -164,7 +161,7 @@ byId('shower').innerHTML=repeat(32,i=>{
     <svg viewBox="0 0 100 100"><use href="#blossom${i%5}"/></svg></i>`;
 });
 byId('diya').innerHTML=laganArt;
-byId('disco').innerHTML=`<div class="pendulum"><div class="halo"></div>${discoArt}</div>`;
+byId('disco').innerHTML='<div class="descent"><div class="pendulum"><div class="cable"></div><div class="halo"></div><canvas id="mirrorBall"></canvas></div></div>';
 const chain=h=>line(`M0 0V${h}`,gold,1)+repeat(Math.floor(h/10),i=>dot(0,i*10,2,gold))+place(0,h,.52,bell);
 byId('strings').innerHTML=art('0 0 400 180',repeat(4,i=>{
   const y=i*18;
@@ -203,14 +200,18 @@ byId('lights').innerHTML='<i></i><i></i>'+
 const champagne=art('0 0 320 430',`
   <g transform="translate(112 171) rotate(24)">
     <g class="bottle">
-      ${shape('M-10 0H10L13 67C15 98 37 93 37 137V243Q37 254 0 254Q-37 254 -37 243V137C-37 93 -15 98 -13 67Z','url(#glass)')}
-      ${shape('M-12 0H12L14 70L0 89L-14 70Z','url(#foil)')}
-      ${line('M-12 5H12M-13 13H13M-14 63H14','#8e4a2a',3)}
-      <rect x="-36" y="133" width="72" height="72" rx="4" fill="#fff0d3"/>
-      <use href="#lotus" x="-26" y="148" width="52" height="40" color="${gold}"/>
+      ${shape('M-10 0H10L12 62C14 98 37 104 37 146V240Q37 254 26 254H-26Q-37 254 -37 240V146C-37 104 -14 98 -12 62Z','url(#bottleGlass)')}
+      ${line('M-27 146C-27 118 -9 106 -7 72','#d9f3dc66',3)}${line('M-28 214V238','#d9f3dc55',3)}
+      ${shape('M-12 0H12L14 66Q15 80 21 90L0 101L-21 90Q-15 80 -14 66Z','url(#bottleFoil)')}
+      ${line('M-12 7Q0 11 12 7M-13 14Q0 18 13 14','#7a4a1799',1.6)}${line('M-20 90L0 100L20 90','#fff2c0',1.2)}
+      ${shape('M-37 148Q0 158 37 148V205Q0 215 -37 205Z','#fdf3dc')}
+      ${line('M-37 153Q0 163 37 153M-37 200Q0 210 37 200','#c5903f',1.6)}
+      ${line('M0 188Q-12 178 0 165Q12 178 0 188M0 188Q-20 186 -19 172Q-6 174 0 188M0 188Q20 186 19 172Q6 174 0 188','#a9722c',1.3)}
+      ${line('M-14 197Q0 200 14 197','#a9722c',1.2)}
+      ${shape('M-37 148Q-31 151 -26 152V209Q-32 208 -37 205ZM37 148Q30 151 24 152V210Q31 208 37 205Z','#3b250d26')}
     </g>
-    <g class="cork"><rect x="-9" y="-25" width="18" height="27" rx="4" fill="#bf8046"/><rect x="-14" y="-29" width="28" height="16" rx="6" fill="#deab73"/></g>
-    <ellipse rx="11" ry="3.8" fill="#573318" stroke="#f8d894" stroke-width="2"/>
+    <g class="cork">${shape('M-9 2V-14Q-15 -16 -14 -23Q-12 -31 0 -31Q12 -31 14 -23Q15 -16 9 -14V2Z','url(#corkSkin)')}${line('M-12 -19Q0 -15 12 -19M-8 -26Q0 -29 8 -26','#ffe9bb',1.6)}</g>
+    <ellipse rx="11" ry="3.6" fill="#1c0f08" stroke="#f6dc9b" stroke-width="2"/>
   </g>
 `);
 byId('toast').innerHTML=repeat(2,()=>`<div><div class="pour">${champagne}<canvas class="spray" width="540" height="540"></canvas></div></div>`);

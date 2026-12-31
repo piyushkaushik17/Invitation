@@ -66,10 +66,10 @@ h1 .amp{margin:21px 0 3px;animation:monogram 1s .78s cubic-bezier(.18,.85,.3,1.2
 .date:before,.date:after{width:6cqw;margin:0 5px}
 .open-row{width:84%;max-width:340px;width:min(96cqw,39svh);margin-top:1.6svh;flex:none;z-index:1}
 #open{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;width:100%;min-height:48px}
-#open svg{display:block;width:100%;height:auto;aspect-ratio:400/162;stroke:none;pointer-events:none;filter:drop-shadow(0 4px 3px #67320f47);animation:glow 2.35s ease-in-out infinite alternate}
+#open #bow{display:block;width:100%;aspect-ratio:400/182;margin:0}
 #open span{pointer-events:none}
-#open span{margin-top:3px;font-size:clamp(9px,1.72svh,11px);font-weight:600;letter-spacing:.13em;white-space:nowrap}
-#open span:before,#open span:after{content:"";display:inline-block;width:5px;height:5px;margin:2px 6px;transform:rotate(45deg);background:var(--gold)}
+#open #bow+span{margin-top:3px;font-size:clamp(9px,1.72svh,11px);font-weight:600;letter-spacing:.13em;white-space:nowrap}
+#open #bow+span:before,#open #bow+span:after{content:"";display:inline-block;width:5px;height:5px;margin:2px 6px;transform:rotate(45deg);background:var(--gold)}
 .stage,.stage>div{position:absolute;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
 .stage{background:radial-gradient(ellipse at 50% 43%,#fffef9 19%,transparent 68%),linear-gradient(#fff8ee,var(--paper) 62%,#fff2df)}
 .left{left:0}
@@ -89,10 +89,12 @@ h1 .amp{margin:21px 0 3px;animation:monogram 1s .78s cubic-bezier(.18,.85,.3,1.2
 #birds i{width:10px;height:6px;border-top:1.6px solid;border-radius:50%;transform-origin:right center;animation:wing 1.9s var(--d) ease-in-out infinite alternate}
 #birds i+i{animation-name:otherWing;transform-origin:left center}
 #petals{overflow:hidden;z-index:3}
-#petals b{opacity:.48}
+#petals b{opacity:calc(.6*var(--sheer))}
 #petals b{position:absolute;top:0;aspect-ratio:.8;animation:fall calc(var(--fall)*.74) linear var(--delay) infinite}
 #petals i{display:block;height:100%;border-radius:90% 15% 85% 25%;background:linear-gradient(130deg,#ffd9cd,#e06f7d 83%);box-shadow:inset 2px 0 3px #fff5;opacity:.72;animation:spin 3.4s var(--delay) linear infinite}
-#petals b:nth-child(3n){opacity:.22}
+#petals .whole{aspect-ratio:1}
+#petals .whole i{background:none;box-shadow:none;opacity:.9;border-radius:0}
+#petals .whole svg{display:block;width:100%}
 #petals b:nth-child(even) i{animation-direction:reverse}
 .dance,.hands,.dupatta,.heart,.groom,.bride,.blink,.flame{transform-box:fill-box;transform-origin:50% 100%;animation:dance 2.7s ease-in-out alternate infinite}
 .partner{transform-box:fill-box;transform-origin:50% 100%;--from:-1}
@@ -119,14 +121,13 @@ h1 .amp{margin:21px 0 3px;animation:monogram 1s .78s cubic-bezier(.18,.85,.3,1.2
 .spray{position:absolute;left:0;top:-25.5814%;width:168.75%;height:auto}
 .cork{animation:pop 5.4s var(--lag) both infinite}
 .drape{transform-box:fill-box;transform-origin:10% 0;animation:drape 4s infinite ease-in-out alternate}
-.cover .eyebrow,.cover .date{animation:spacing 1.5s ease both}
 .replaying .cover :is(.calligraphy text,.flourish,.amp,.verse,.eyebrow,.date){animation:none}
 .replaying .pen-star{display:none}
 .replaying .cover{animation:showCover .45s ease-out both}
-.cover .verse.seen{animation:stanza 1.15s .8s ease-out both}
+
 /* The ribbon lifts directly off the cover and the two paper leaves unfold. */
 #veil{display:none;z-index:10;perspective:1000px;overflow:hidden;place-items:center}
-#veil .curtain,#ribbon{opacity:var(--paper-rise)}
+#veil .curtain{opacity:var(--paper-rise)}
 .opening #veil{display:grid;pointer-events:auto}
 .curtain{position:absolute;inset:0 49.9% 0 0;transform-origin:left;transform:translateX(calc(-1 * var(--split))) rotateY(calc(-38deg * var(--retract)));background:linear-gradient(90deg,#f4e6cd,#fffdf7 26%,#fff9ed 89%,#f4e8ce 99%,#c68d44);box-shadow:3px 0 17px #81562428}
 .curtain:nth-child(2){inset:0 0 0 49.9%;transform-origin:right;transform:translateX(var(--split)) rotateY(calc(38deg * var(--retract)));background:linear-gradient(-90deg,#f4e6cd,#fffdf7 26%,#fff9ed 89%,#f4e8ce 99%,#c68d44)}
@@ -134,12 +135,6 @@ h1 .amp{margin:21px 0 3px;animation:monogram 1s .78s cubic-bezier(.18,.85,.3,1.2
 #chakra{position:absolute;display:grid;place-items:center;top:50%;left:50%;width:min(93%,92svh);aspect-ratio:1;transform:translate(-50%,-50%);opacity:calc(var(--paper-rise) * var(--rise) * var(--fade))}
 #seal{width:100%;transform:rotate(var(--turn));opacity:.32;mask-image:radial-gradient(transparent 25%,#000 58%)}
 #seal svg{width:100%;display:block}
-#ribbon{position:relative;width:100%;overflow:visible;fill:none;stroke-linecap:round;filter:drop-shadow(0 3px 3px #925e2b48);transform:translateY(calc(var(--origin) * (1 - var(--rise)))) scale(calc(var(--size) + (1 - var(--size)) * var(--rise) + .11 * var(--glow)))}
-#ribbon .seam{animation:threadLight 1s linear infinite}
-.fold,#jewel{filter:drop-shadow(0 3px 2px #6a340b55)}
-#jewel{filter:drop-shadow(0 1px 3px #42162a88)}
-.pendant{transform-origin:0 22px;animation:sway 1.9s ease-in-out infinite alternate}
-.gleam{animation:glint 3.7s ease-in-out infinite}
 #open span{color:#871d3c}
 #chakra span{position:absolute;bottom:calc(50% + 15cqw);font:14cqw/1 var(--script);color:var(--ink);padding:15px 30px;white-space:nowrap;background:radial-gradient(ellipse,var(--paper) 32%,transparent 71%)}
 #chakra span i{font:italic .62em var(--serif);color:var(--gold)}
@@ -179,7 +174,6 @@ dialog p,dialog a{font-size:14px}
   .cover .crest,.cover .verse,.cover .amp:after,.cover .amp:before{display:none}
   h1{font-size:min(11cqw,15svh);display:flex;align-items:center;gap:12px;margin:9px 0 18px}
   .open-row{width:min(45cqw,72svh)}
-  #ribbon{width:64%}
   #chakra span{font-size:8cqw;bottom:59%}
 }
 @media(max-width:360px){
@@ -228,9 +222,6 @@ dialog p,dialog a{font-size:14px}
 @keyframes shower{0%{opacity:0}18%,66%{opacity:.96}100%{transform:translate(var(--dx),112svh);opacity:0}}
 @keyframes scatter{0%{transform:scale(.14);opacity:0}14%{opacity:1}35%{transform:translate(calc(var(--dx)*.78),calc(-1 * var(--dy))) scale(1.15);opacity:1}100%{transform:translate(var(--dx),57svh);opacity:0}}
 @keyframes tumble{0%{transform:rotate(0) rotateX(18deg)}50%{transform:rotate(167deg) rotateX(64deg)}100%{transform:rotate(369deg) rotateX(-12deg)}}
-@keyframes threadLight{to{stroke-dashoffset:-28}}
-@keyframes spacing{from{opacity:0;translate:0 8px;scale:.88}to{opacity:1;translate:0 0;scale:1}}
-@keyframes stanza{0%{opacity:0;transform:translateY(14px);filter:blur(3px)}100%{opacity:1;transform:none;filter:blur(0)}}
 @keyframes spin{to{transform:rotate(360deg) rotateY(360deg)}}
 @keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
 @keyframes soar{from{translate:-3vw 1vh}to{translate:4vw -6vh}}
@@ -254,18 +245,12 @@ dialog p,dialog a{font-size:14px}
 @keyframes love{0%{transform:translateY(7px) scale(.7);opacity:0}25%,55%{opacity:1}100%{transform:translateY(-22px) scale(1.25);opacity:0}}
 @keyframes pulse{0%{box-shadow:0 0 0 0 #e8b276b0}100%{box-shadow:0 0 0 13px #e8b27600}}
 @keyframes flicker{0%{transform:skew(-8deg) scale(.9,1)}55%{transform:skew(6deg) scale(1,.85)}100%{transform:skew(-2deg) scale(.83,1.1)}}
-@keyframes mirror{to{transform:translateX(-40px)}}
 @keyframes beam{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}
 @keyframes twinkle{from{opacity:.15;scale:.5}to{opacity:1;scale:1.2}}
 @keyframes glimmer{from{opacity:.33}to{opacity:1}}
 @keyframes spotlight{from{transform:translate(-20px,36px) scale(.5);opacity:.18}to{transform:translate(16px,-32px) scale(1.6);opacity:.74}}
-@keyframes cheers{0%,87%,100%{transform:translate(-75%,12%) rotate(-16deg);opacity:0}15%,24%,65%{transform:none;opacity:1}26%{transform:translate(-3%,6%) rotate(-4deg)}}
-@keyframes glint{0%,20%,60%,100%{opacity:0}36%{opacity:1;filter:drop-shadow(0 0 4px white)}}
-@keyframes pop{0%,24%{transform:none;opacity:1}38%,100%{transform:translate(27px,-240px) rotate(160deg);opacity:0}}
 @keyframes lightLamp{from{transform:scale(.66);opacity:0}to{transform:none;opacity:1}}
 @keyframes openFlower{from{transform:rotate(-65deg) scale(.03)}75%{transform:rotate(8deg) scale(1.12)}to{transform:none}}
-@keyframes lowerBall{from{transform:translateY(-64px) rotate(-22deg) scale(.52);opacity:0}to{transform:none;opacity:1}}
-@keyframes glitter{0%,40%,63%,100%{opacity:0;transform:scale(.14)}52%{opacity:1;transform:scale(1.12) rotate(55deg)}}
 @keyframes halo{0%{opacity:0;scale:.6}26%,80%{opacity:.9;scale:1}100%{opacity:0;scale:1.21}}
 @keyframes partDrapes{from{transform:translateX(98px);opacity:.3}to{transform:none;opacity:1}}
 @keyframes spinRing{to{transform:rotate(360deg)}}
