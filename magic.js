@@ -138,46 +138,67 @@ function paintLines(at,now){
   auraInk.globalCompositeOperation='source-over';
   auraInk.setTransform(dpr,0,0,dpr,0,0);
 }
-// On the cover the strands flow round an endless loop, the sign of infinity,
-// with the ampersand of the two names resting where its paths cross.
-const endless=byId('endless'), endlessInk=endless.getContext('2d'), LOOPS=13, joined=document.querySelector('.cover .amp');
+// On the cover a single golden thread draws the sign of infinity in the space
+// between the two names, with their ampersand resting where its path crosses.
+// Two lights, one gold and one rose, follow each other round it without end.
+const endless=byId('endless'), endlessInk=endless.getContext('2d'), joined=document.querySelector('.cover .amp');
 let coverPainted=-1e4, coverFrom=0;
 window.paintCover=now=>{
   if(now-coverPainted<30)return;
   if(now-coverPainted>600)coverFrom=now;
   coverPainted=now;
-  const w=endless.clientWidth, h=endless.clientHeight, dpr=Math.min(1.5,devicePixelRatio||1), ink=endlessInk;
+  const w=endless.clientWidth, h=endless.clientHeight, dpr=Math.min(2,devicePixelRatio||1), ink=endlessInk;
   if(!w)return;
   if(endless.width!==Math.round(w*dpr)||endless.height!==Math.round(h*dpr)){endless.width=Math.round(w*dpr);endless.height=Math.round(h*dpr)}
-  const t=calm.matches?4:now/1000, since=calm.matches?99:(now-coverFrom)/1000, R=Math.min(w*.46,h*.4), cx=w/2;
-  let cy=joined.offsetHeight/2;
-  for(let el=joined;el&&!el.classList.contains('cover');el=el.offsetParent)cy+=el.offsetTop;
+  const t=calm.matches?4:now/1000, since=calm.matches?99:(now-coverFrom)/1000;
+  const R=parseFloat(getComputedStyle(joined).getPropertyValue('--loop'))*parseFloat(getComputedStyle(joined.parentNode).fontSize);
+  let cx=joined.offsetWidth/2, cy=joined.offsetHeight/2;
+  for(let el=joined;el&&!el.classList.contains('cover');el=el.offsetParent){cx+=el.offsetLeft;cy+=el.offsetTop}
   ink.setTransform(dpr,0,0,dpr,0,0);
   ink.clearRect(0,0,w,h);
   ink.lineCap=ink.lineJoin='round';
-  for(let s=0;s<LOOPS;s++){
-    const k=s/(LOOPS-1), sway=.17*Math.sin(t*.32+k*1.5), c=Math.cos(sway), n=Math.sin(sway);
-    for(let i=0;i<=STEPS;i++){
-      const a=i/STEPS*TAU+Math.PI/2, r=R*(.5+.62*k)*(1+.055*Math.sin(2*a-t*.9+k*4)), q=r/(1+Math.sin(a)**2);
-      const x=q*Math.cos(a), y=q*Math.sin(a)*Math.cos(a)*(1.75+.25*Math.sin(t*.45+k*2.4));
-      xs[i]=cx+x*c-y*n;
-      ys[i]=cy+x*n+y*c;
-    }
-    const tone=s%3===1?[214,128,112]:[200,144,66], drawn=Math.round(STEPS*smooth(clamp((since-.2-k*.7)/2.2)));
-    if(!drawn)continue;
-    ink.strokeStyle=`rgba(${tone},${(.3+.1*Math.sin(t*.7+s)).toFixed(3)})`;
-    ink.lineWidth=1;
-    trace(0,drawn,ink);
-    if(drawn<STEPS)continue;
-    // Light runs round and round, never reaching an end.
-    const head=Math.floor((t*.085+s*.381)%1*STEPS*4)/4;
-    for(let j=0;j<4;j++){
-      const to=Math.floor(head-j*2+STEPS)%STEPS;
-      ink.strokeStyle=`rgba(${tone.map(v=>Math.min(255,v+38))},${.8-.18*j})`;
-      ink.lineWidth=2.2-.4*j;
-      trace(to,Math.min(STEPS,to+2),ink);
-    }
+  const grown=smooth(clamp((since-.7)/1.9)), drawn=Math.round(STEPS*grown);
+  if(!drawn)return;
+  for(let i=0;i<=STEPS;i++){
+    const a=i/STEPS*TAU+Math.PI/2, q=R*(1+.02*Math.sin(t*.9))/(1+Math.sin(a)**2);
+    xs[i]=cx+q*Math.cos(a);
+    ys[i]=cy+q*Math.sin(a)*Math.cos(a)*(.84+.05*Math.sin(t*.7));
   }
+  // The thread swells and thins like the stroke of a pen.
+  for(let i=0;i<drawn;i++){
+    const swell=.5+.5*Math.sin(i/STEPS*TAU*2-.9);
+    ink.strokeStyle=`rgb(${Math.round(blend(190,222,swell))},${Math.round(blend(132,172,swell))},${Math.round(blend(58,98,swell))})`;
+    ink.lineWidth=R*(.011+.017*swell);
+    trace(i,i+1,ink);
+  }
+  const glow=(at,tone,strong)=>{
+    const TAIL=15;
+    for(let j=TAIL;j>=0;j--){
+      const p=((at-j*.55)%STEPS+STEPS)%STEPS, n=Math.floor(p), f=p-n, x=blend(xs[n],xs[n+1],f), y=blend(ys[n],ys[n+1],f), near=1-j/(TAIL+1);
+      ink.fillStyle=`rgba(${tone},${(strong*.75*near*near).toFixed(3)})`;
+      ink.beginPath();ink.arc(x,y,R*(.008+.02*near),0,TAU);ink.fill();
+      if(j)continue;
+      const halo=ink.createRadialGradient(x,y,0,x,y,R*.15);
+      halo.addColorStop(0,`rgba(${tone},${.55*strong})`);halo.addColorStop(1,`rgba(${tone},0)`);
+      ink.fillStyle=halo;
+      ink.beginPath();ink.arc(x,y,R*.15,0,TAU);ink.fill();
+      ink.fillStyle=`rgba(255,253,240,${strong})`;
+      ink.beginPath();ink.arc(x,y,R*.019,0,TAU);ink.fill();
+    }
+  };
+  if(grown<1)glow(Math.min(STEPS-.01,STEPS*grown),'240,170,62',1);
+  else{
+    const run=(since-2.6)*.17*STEPS;
+    glow(run,'240,170,62',1);
+    glow(run+STEPS*.5,'226,96,118',clamp((since-2.6)*1.5));
+  }
+  // The thread parts around the ampersand, so it stays clear.
+  const gap=ink.createRadialGradient(cx,cy,0,cx,cy,R*.25);
+  gap.addColorStop(0,'#000');gap.addColorStop(.62,'#000');gap.addColorStop(1,'rgba(0,0,0,0)');
+  ink.globalCompositeOperation='destination-out';
+  ink.fillStyle=gap;
+  ink.beginPath();ink.arc(cx,cy,R*.25,0,TAU);ink.fill();
+  ink.globalCompositeOperation='source-over';
 };
 
 // Spots of light thrown round the room by the mirrored ball.
