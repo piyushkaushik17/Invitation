@@ -142,7 +142,6 @@ const lace=art('-160 -160 320 320',repeat(32,i=>group(`rotate(${i*11.25})`,
   line('M0 -80Q-24 -110 0 -147Q24 -110 0 -80M0 -95Q-11 -113 0 -133Q11 -113 0 -95',gold,1.2)+
   dot(0,-152,2.3,gold)+dot(0,-119,2,gold)))+
   [81,86,98,139].map(r=>`<circle r="${r}" fill="none" stroke="${gold}"/>`).join(''));
-byId('seal').innerHTML=lace;
 const marigoldArt=repeat(10,j=>group(`rotate(${36*j})`,dot(0,6,4.3,j%2?'#e89724':'#f7b841')))+dot(0,0,5,'#d37122');
 document.querySelector('defs').insertAdjacentHTML('beforeend',`<g id="marigold">${marigoldArt}</g>`);
 const marigold='<use href="#marigold"/>';
@@ -157,7 +156,7 @@ byId('shower').innerHTML=repeat(32,i=>{
   const fling=i<10;
   const x=fling?50:(i*37)%100;
   const drift=(i%2?1:-1)*(fling?18+i*13%38:7+i*11%17);
-  const lag=fling?1.93+i*.018:2.26+(i*37%160)/100;
+  const lag=fling?2.32+i*.018:2.7+(i*37%160)/100;
   return `<i class="${fling?'flung':'falling'}" style="--x:${x}%;--dx:${drift}cqw;--dy:${12+i*7%36}svh;--lag:${lag}s;--duration:${1.8+(i*41%95)/100}s;--size:${18+i*17%24}px">
     <svg viewBox="0 0 100 100"><use href="#blossom${i%5}"/></svg></i>`;
 });

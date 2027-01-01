@@ -115,7 +115,7 @@ score.onseeked=()=>{
 
 const clamp=x=>Math.min(1,Math.max(0,x));
 const ease=x=>{const v=clamp(x);return v*v*(3-2*v)};
-const veil=byId('veil'), bow=byId('bow');
+const bow=byId('bow');
 // One piece of silk is used for the cover and the opening. On the cover it
 // follows the space kept for it; as it is untied it moves to the middle.
 const calmly=matchMedia('(prefers-reduced-motion:reduce)');
@@ -155,15 +155,8 @@ new ResizeObserver(wakeBow).observe(main);
 document.fonts.ready.then(()=>{silkBox.classList.add('ready');wakeBow()});
 
 function drawKnot(t,now=performance.now()){
-  const pull=ease((t-.14)/.4);
   placeSilk(t,now);
-  veil.style.setProperty('--rise',ease(t/.2));
-  veil.style.setProperty('--split',`${ease((t-.62)/.36)*108}%`);
-  veil.style.setProperty('--turn',`${t*75}deg`);
-  veil.style.setProperty('--glow',Math.sin(Math.PI*pull));
-  veil.style.setProperty('--fade',1-ease((t-.54)/.15));
-  veil.style.setProperty('--retract',ease((t-.6)/.24));
-  veil.style.setProperty('--paper-rise',ease(t/.12));
+  envelope.draw(t,now,home.y);
 }
 const cover=document.querySelector('.cover');
 function reveal(){
@@ -190,17 +183,18 @@ function buzz(pattern){
 function untie(){
   if(opening||!story.inert)return;
   measureBow();
+  envelope.fit();
   opening=true;
   cancelAnimationFrame(bowFrame);bowFrame=0;pressed=false;
   buzz([14,60,22]);
   byId('shower').classList.add('blooming');
-  setTimeout(()=>byId('shower').classList.remove('blooming'),6600);
+  setTimeout(()=>byId('shower').classList.remove('blooming'),7300);
   main.classList.add('opening');
   document.documentElement.classList.add('untying');
   const start=performance.now();
   let revealed=false;
   function step(now){
-    const t=clamp((now-start)/4000);
+    const t=clamp((now-start)/4800);
     drawKnot(t,now);
     if(!revealed&&t>=.6){reveal();revealed=true}
     if(t>=.8&&!main.classList.contains('together')){main.classList.add('together');tale.begin()}
