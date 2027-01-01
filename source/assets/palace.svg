@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-60 -215 510 430" width="1020" height="860">
+<defs>
+<linearGradient id="silk" x2=".3" y2="1">
+   <stop stop-color="#fff3d8"/><stop offset=".45" stop-color="#e2a979"/><stop offset="1" stop-color="#ac5e52"/>
+  </linearGradient>
+<pattern id="arches" width="32" height="48" patternUnits="userSpaceOnUse">
+   <path d="M5 43V21Q3 15 9 14Q10 8 16 6Q22 8 23 14Q29 15 27 21V43Z" fill="#fff0d7"/>
+   <path d="M1 44H31M0 4H32" fill="none" stroke="#ffdfac" stroke-width="2"/>
+   <path d="M8 41V20Q11 15 16 12Q22 16 24 20V41Z" fill="#99554c" opacity=".46"/>
+  </pattern>
+<g id="cupola" stroke="#a95d43" stroke-width="1.6" stroke-linejoin="round">
+   <path d="M-49 0Q-62 -29 -26 -50Q-4 -62 0 -76Q5 -62 26 -50Q62 -29 49 0" fill="url(#silk)"/>
+   <path d="M0 -72Q-38 -25 -29 0M0 -72Q38 -25 29 0M0 -72V0" fill="none" stroke="#fff1cb" stroke-width="2"/>
+   <path d="M0 -95V-71M-9 -65H9M-57 0H57L51 7H-51Z" fill="#f4c078"/>
+   <circle cy="-82" r="4" fill="#f3c16f"/>
+   <path d="M-46 7H46V64H-46Z" fill="url(#silk)"/>
+   <path d="M-48 9H48V57H-48Z" fill="url(#arches)" stroke="none"/>
+   <path d="M-58 60H58L50 67H-50Z" fill="#fae0ae"/>
+  </g>
+<g id="tree" fill="#87906c">
+   <path d="M0 0C-25 -51 -7 -105 0 -149C11 -90 22 -47 0 0Z"/>
+   <path d="M0 6V-103M0 -25L-8 -58M0 -54L7 -85" fill="none" stroke="#5f6853" stroke-width="2"/>
+  </g>
+<g id="palace">
+   <path fill="url(#silk)" d="M0 72H404V208H0Z"/>
+   <path fill="url(#arches)" d="M0 80H400V203H0Z"/>
+   <path d="M0 74H413M0 135H404M0 201H423" stroke="#e39f67" stroke-width="9"/>
+   <path d="M0 70H412M0 132H404M0 197H425" stroke="#ffe3b3" stroke-width="4"/>
+   <use xlink:href="#cupola" transform="translate(34 6)"/>
+   <use xlink:href="#cupola" transform="translate(239 18) scale(.83)"/>
+   <use xlink:href="#cupola" transform="translate(360 17) scale(.81)"/>
+   <use xlink:href="#cupola" transform="translate(135 -52) scale(1.66)"/>
+   <use xlink:href="#cupola" transform="translate(75 -8) scale(.62)"/>
+   <use xlink:href="#cupola" transform="translate(195 -8) scale(.62)"/>
+   <path fill="url(#silk)" d="M60 64H210V200H60Z"/>
+   <path fill="#fff1d0" d="M89 201V135Q85 119 101 115Q101 101 116 100L135 79L154 100Q169 101 169 115Q185 119 181 135V201Z"/>
+   <path fill="#a76550" opacity=".5" d="M100 201V137Q99 121 114 119Q119 104 135 99Q152 104 156 119Q172 121 170 137V201Z"/>
+   <path d="M65 70H205M69 77H201M74 82V194M196 82V194" stroke="#ffeac6" stroke-width="4"/>
+   <path fill="#d78e6a" d="M224 185H378V201H224Z"/>
+   <use xlink:href="#tree" transform="translate(20 200) scale(1.55)"/>
+   <use xlink:href="#tree" transform="translate(45 205) scale(.86)"/>
+   <use xlink:href="#tree" transform="translate(218 204) scale(.68)"/>
+   <use xlink:href="#tree" transform="translate(253 205) scale(.98)"/>
+   <use xlink:href="#tree" transform="translate(289 202) scale(1.39)"/>
+   <use xlink:href="#tree" transform="translate(320 202) scale(.86)"/>
+   <use xlink:href="#tree" transform="translate(392 205) scale(.81)"/>
+   <use xlink:href="#tree" transform="translate(421 205) scale(.6)"/>
+   <path d="M0 206H430M0 212H441" stroke="#9b755d" fill="none" stroke-width="4"/>
+  </g>
+</defs>
+<use xlink:href="#palace"/>
+</svg>
