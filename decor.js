@@ -87,9 +87,10 @@ for(const name of document.querySelectorAll('.calligraphy')){
     <path class="pen-star" d="M0 -11Q1 0 9 0Q1 1 0 11Q-1 1 -9 0Q-1 0 0 -11"/>`);
 }
 const complexion='#f1b487';
-const smile=shape('M-27 -2Q-27 -32 1 -31Q28 -32 27 0Q26 29 0 30Q-27 28 -27 -2',complexion)+
-  `<g class="blink">${line('M-17 4q4 -6 9 0M8 4q4 -6 9 0',ink,2.5)}</g>`+
+const face=shape('M-27 -2Q-27 -32 1 -31Q28 -32 27 0Q26 29 0 30Q-27 28 -27 -2',complexion);
+const features=`<g class="blink">${line('M-17 4q4 -6 9 0M8 4q4 -6 9 0',ink,2.5)}</g>`+
   dot(-18,11,4,'#ec926e')+dot(18,11,4,'#ec926e')+line('M-6 13Q0 19 6 13',wine,2.3);
+const smile=face+features;
 const glasses=repeat(2,i=>`<rect x="${i?3:-22}" y="-4" width="19" height="14" rx="6" fill="none" stroke="#443138" stroke-width="1.9"/>`)+line('M-3 1H3M22 0L28 -2M-22 0L-28 -2',ink,2);
 const heart=shape('M0 8C-23 -8 -8 -18 0 -9C8 -18 23 -8 0 8',wine);
 byId('couple').innerHTML=art('0 0 242 190',`
@@ -178,19 +179,48 @@ const pillar=shape('M0 175V38H20V175Z','url(#foil)')+
   `<g class="drape">${shape('M-6 25Q80 31 155 25Q112 108 18 123L43 176L-9 165L7 118Z','#d87777')}`+
   line('M9 122Q102 107 150 27M9 121L29 173M10 121Q44 84 70 44','#ffdda0',3)+
   line('M1 118L22 124',gold,7)+'</g>';
-const chair=shape('M-19 2V-19Q-18 -29 0 -36Q18 -29 19 -19V2Z',wine)+
-  line('M-18 8V-19Q-18 -29 0 -35Q18 -29 18 -19V8M-22 -2H22','#ce8f48',4);
+// The couple again, on their feet for the pheras. Each figure stands on 0,0 and
+// is walked round the fire by paintPheras in magic.js.
+const varmala=repeat(9,i=>{const x=-14+i*3.5;return dot(x,-58+(1-(x/14)**2)*23,3.7,['#f08a24','#fff3da','#d8385a'][i%3])});
+const leg=x=>`<g class="leg">${line(`M${x} -24V-6`,'#f6e6c4',11)}${shape(`M${x-7} -1Q${x-7} -9 ${x} -9Q${x+7} -9 ${x+7} -1Z`,wine)}</g>`;
+const groomWalking=`${leg(-10)}${leg(10)}
+  ${shape('M-29 -15L-25 -46Q-22 -61 -7 -62H7Q22 -61 25 -46L29 -15Q0 -9 -29 -15Z','url(#silk)')}
+  ${line('M-28 -17Q0 -11 28 -17M0 -34V-13',gold,2)}
+  ${shape('M-22 -59L-11 -63Q-9 -36 -13 -12L-27 -14Q-25 -38 -22 -59Z','url(#ruby)')}${line('M-11 -62Q-9 -36 -13 -12L-27 -14','#ffd590',2)}
+  ${line('M22 -50Q35 -34 15 -27','#cb995e',12.5)}${line('M22 -50Q35 -34 15 -27','#fff4d9',10)}${line('M-22 -50Q-35 -34 -15 -27','#cb995e',12.5)}${line('M-22 -50Q-35 -34 -15 -27','#fff4d9',10)}
+  ${line('M-9 -26H9',complexion,9)}${varmala}
+  <g class="head">${face}<g class="look">${features}</g>
+    ${shape('M-27 2Q-18 22 -10 19Q-1 24 10 19Q23 20 27 1Q29 29 1 32Q-29 30 -27 2',ink)}
+    ${line('M-26 -8V4M26 -8V4',ink,4)}<g class="look">${glasses}</g>
+    ${shape('M24 -24Q42 -18 38 6Q30 2 25 -10Z','#b3213f')}
+    ${shape('M-31 -9Q-39 -44 0 -47Q39 -44 31 -9Q0 -25 -31 -9Z','url(#ruby)')}
+    ${line('M-31 -15Q-8 -40 20 -44M-24 -20Q2 -33 31 -33M-6 -22Q14 -28 33 -21','#ffd590',2)}
+    ${line('M-31 -10Q0 -26 31 -10','#ffd776',3)}
+    ${line('M0 -30Q-3 -44 7 -52','#fff0bd',4)}${dot(0,-25,5,'#ffde88')}${dot(0,-25,2.4,wine)}</g>`;
+const brideWalking=`${shape('M-27 -98Q-47 -52 -43 -12Q0 -2 43 -12Q47 -52 27 -98Z','#c71f3c')}${line('M-29 -90Q-46 -50 -42 -13M29 -90Q46 -50 42 -13','#ffd590',2.5)}
+  <g class="leg">${dot(-11,-3,5,complexion)}</g><g class="leg">${dot(11,-3,5,complexion)}</g>
+  ${shape('M-37 -5Q-27 -34 -14 -46H14Q27 -34 37 -5Q0 5 -37 -5Z','url(#ruby)')}
+  ${line('M-35 -9Q0 1 35 -9M-32 -16Q0 -7 32 -16','#ffcd68',2.6)}${repeat(5,i=>dot(-20+10*i,-22+(i%2)*4,2,cream))}
+  ${shape('M-16 -42L-20 -57Q0 -65 20 -57L16 -42Z',wine)}
+  ${line('M0 -66V-58',complexion,13)}
+  ${line('M19 -52Q31 -36 13 -29',wine,11)}${line('M-19 -52Q-31 -36 -13 -29',wine,11)}
+  ${line('M-14 -29H14',complexion,8.5)}${line('M-13 -34V-25M-9 -34V-25M13 -34V-25M9 -34V-25','#ffd678',2.4)}${varmala}
+  <g class="head">${shape('M-32 16Q-41 -37 0 -37Q41 -37 32 16Q28 26 20 22H-20Q-28 26 -32 16Z',ink)}${face}<g class="look">${features}</g>
+    ${shape('M-29 5Q-33 -34 0 -31Q34 -34 29 5Q7 -1 0 -20Q-7 -1 -29 5',ink)}
+    ${line('M-32 14Q-34 -35 0 -35Q34 -35 32 14','#e32941',8)}${line('M-28 12Q-31 -31 0 -31Q31 -31 28 12M0 -33V-18','#ffd776',2)}
+    ${dot(0,-17,4,'#ffde88')}<g class="look">${dot(0,-7,2.3,wine)}</g>${dot(-27,13,4,'#fdd579')}${dot(27,13,4,'#fdd579')}</g>`;
 byId('mandap').innerHTML=art('0 0 400 224',`
   ${dot(200,111,101,'#f9eacb')}
   ${line('M16 176H384M50 188H350M82 199H318',gold,3)}
   ${place(45,0,1,`<g class="canopy near">${pillar}</g>`)}${group('translate(355 0) scale(-1 1)',`<g class="canopy far">${pillar}</g>`)}
-  ${place(159,166,1,chair)}${place(241,166,1,chair)}
-  ${repeat(5,i=>group(`translate(${120+i*40} 36)`,`<g class="swing" style="animation-delay:-${i*.38}s">${chain(i===2?59:32)}</g>`))}
+  ${repeat(5,i=>group(`translate(${120+i*40} 36)`,`<g class="swing" style="animation-delay:-${i*.38}s">${chain(i===2?40:26)}</g>`))}
   ${place(43,25,1.4,sprig,23)}${group('translate(357 25) scale(-1 1) rotate(23) scale(1.4)',sprig)}
   ${repeat(21,i=>place(36+16.4*i,34+Math.sin(i*2.3)*8,.3+.13*(i%3===0),`<g class="rosette" style="--wait:${.3+Math.abs(i-10)*.065}s">${flower(i%3===0)}</g>`,i*73))}
   ${repeat(14,i=>place(47+23*i,33+Math.sin(i)*17,.6,jasmine))}
-  ${place(200,186,.42,diya)}
-  ${place(200,172,.92,`<g class="flame">${shape('M0 13Q-20 5 -18 -17Q-13 -10 -8 -12Q-9 -27 1 -42Q5 -22 10 -19L16 -26Q26 5 0 13','#ee8934')}${shape('M0 10Q-15 1 1 -21Q14 6 0 10','#ffdd76')}</g>`)}
+  <g id="pheras"><g class="her">${brideWalking}</g><g class="him">${groomWalking}</g>
+    <g class="knot">${line('','#ffd590',10)}${line('','#c71f3c',6.5)}<g>${shape('M0 0L-8 13L0 10L7 14Z','#c71f3c')}${dot(0,0,6,'#ffd590')}${dot(0,0,3.6,'#c71f3c')}</g></g>
+  <g class="agni">${place(200,186,.42,diya)}
+  ${place(200,172,.92,`<g class="flame">${shape('M0 13Q-20 5 -18 -17Q-13 -10 -8 -12Q-9 -27 1 -42Q5 -22 10 -19L16 -26Q26 5 0 13','#ee8934')}${shape('M0 10Q-15 1 1 -21Q14 6 0 10','#ffdd76')}</g>`)}</g></g>
   ${repeat(2,i=>place(i?345:55,174,.55,flower(true))+place(i?319:81,183,.4,flower(false)))}`);
 const neons=['#ff32ac','#8e32ff','#00d2fc','#ffb34c'];
 byId('lights').innerHTML='<i></i><i></i>'+

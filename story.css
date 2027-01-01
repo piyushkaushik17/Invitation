@@ -104,6 +104,7 @@
 #diya{position:absolute;width:calc(38*var(--a));top:calc(8.5*var(--a));filter:drop-shadow(0 5px 6px #c383212b)}
 .lamp-scene:before{content:"";position:absolute;width:calc(40*var(--a));aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,#ffe39cc9,#fff0c480 55%,transparent);animation:lampGlow 2.4s ease-in-out infinite alternate}
 .scene:not(.family) #mandap{width:calc(77*var(--a))}
+#mandap>svg{overflow:visible;transform:scale(1.13);transform-origin:50% 100%}
 #strings{position:absolute;inset:0 calc(-4*var(--a)) auto;opacity:.8}
 #strings svg{position:absolute;inset:0}
 #lights{position:absolute;inset:0;overflow:hidden;-webkit-mask-image:radial-gradient(closest-side,#000 30%,transparent);mask-image:radial-gradient(closest-side,#000 30%,transparent)}

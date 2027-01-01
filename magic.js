@@ -270,9 +270,9 @@ function scatter(x,y,count,force=1){
   }
   sparksOn();
 }
-function firework(x,y,tone){
+function firework(x,y,tone,size=1){
   for(let i=0;i<54&&bits.length<420;i++){
-    const a=i/54*TAU, speed=(i%3?125:78)*(Math.min(wide,430)/390)*(.92+Math.random()*.16);
+    const a=i/54*TAU, speed=(i%3?125:78)*size*(Math.min(wide,430)/390)*(.92+Math.random()*.16);
     bits.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,age:0,life:1.3+Math.random()*.5,streak:true,r:1.5,tone:i%3?tone:'#fff0bd',fall:38,slow:1.5});
   }
   sparksOn();
@@ -422,15 +422,97 @@ function fitMagic(){
   for(const canvas of [aura,sparks]){canvas.width=Math.round(wide*dpr);canvas.height=Math.round(tall*dpr)}
   ball.width=ball.height=Math.max(60,Math.round(ball.offsetWidth*Math.min(2,devicePixelRatio||1)));
 }
-const bursts=[[.2,.69,'#e58a2e'],[.81,.68,'#e0607c'],[.32,.03,'#f2b04a'],[.7,.67,'#c86fc0'],[.12,.68,'#e58a2e'],[.6,.02,'#e97f92']];
+const bursts=[[.18,.66,'#e58a2e'],[.82,.65,'#e0607c'],[.3,.04,'#eda032'],[.72,.62,'#c86fc0'],[.1,.6,'#e0607c'],[.64,.05,'#e97f92'],[.34,.6,'#d9982f'],[.9,.7,'#e58a2e'],[.14,.09,'#c86fc0'],[.62,.68,'#e0607c']];
 let burst=0;
+// One grand firework opens the closing scene. It climbs from behind the temple
+// and flowers across the sky, behind the words.
+const GRAND=350, CLIMB=.8, BLOOM=3.7;
+const grand=[[1,60,'#d8842a'],[.97,30,'#d9486a'],[.74,44,'#c25fb8'],[.5,34,'#e0607c'],[.28,22,'#dc9a2c']].map(([reach,count,tone])=>({tone,
+  rays:Array.from({length:count},(_,i)=>{const a=(i+Math.random()*.5)/count*TAU, r=reach*(.93+Math.random()*.12);return [Math.cos(a)*r,Math.sin(a)*r,Math.random()*TAU]})}));
+function paintGrand(age){
+  const R=Math.min(wide*.68,tall*.4), cx=wide/2, cy=tall*.31, c=auraInk;
+  c.save();
+  c.lineCap='round';
+  if(age<CLIMB){
+    const rise=q=>{const k=1-(1-clamp(q))**2;return [cx+Math.sin(q*9)*3,blend(tall*.8,cy,k)]}, q=age/CLIMB;
+    for(let i=0;i<14;i++){
+      const [x,y]=rise(q-i*.022), [x2,y2]=rise(q-(i+1)*.022);
+      c.globalAlpha=(1-i/14)*.9;c.strokeStyle=i<3?'#f6b23c':'#df8a34';c.lineWidth=4.2*(1-i/16);
+      c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.stroke();
+    }
+    c.restore();return;
+  }
+  const t=age-CLIMB, left=clamp((BLOOM-t)/1.7);
+  // The flash, and the warm light it leaves in the sky.
+  const flash=Math.max(0,1-t/.45), glow=R*(.5+.8*(1-Math.exp(-t*4))), light=c.createRadialGradient(cx,cy,0,cx,cy,glow);
+  light.addColorStop(0,`rgba(255,250,222,${(.25*left+.75*flash).toFixed(3)})`);
+  light.addColorStop(.4,`rgba(255,205,120,${(.24*left+.4*flash).toFixed(3)})`);
+  light.addColorStop(1,'rgba(255,170,130,0)');
+  c.fillStyle=light;c.fillRect(0,0,wide,tall);
+  const at=(ray,q)=>{q=Math.max(0,q);const far=R*(1-Math.exp(-2.6*q));return [cx+ray[0]*far,cy+ray[1]*far+R*.055*q*q]};
+  for(const {rays,tone} of grand){
+    c.strokeStyle=c.fillStyle=tone;
+    for(const [tail,alpha,width] of [[.62,.24,1.1],[.3,.42,1.7],[.1,.85,2.5]]){
+      c.globalAlpha=alpha*left;c.lineWidth=width*(.45+.55*left);
+      c.beginPath();
+      for(const ray of rays){
+        c.moveTo(...at(ray,t-tail));
+        if(tail>.2)c.lineTo(...at(ray,t-tail/2));
+        c.lineTo(...at(ray,t));
+      }
+      c.stroke();
+    }
+    // The tips glitter as they fall.
+    c.globalAlpha=left;c.beginPath();
+    for(const ray of rays){
+      const r=1+1.9*Math.max(0,Math.sin(t*13+ray[2]))*clamp(t), [x,y]=at(ray,t);
+      c.moveTo(x+r,y);c.arc(x,y,r,0,TAU);
+    }
+    c.fill();
+  }
+  c.restore();
+}
+// The pheras: he leads, she follows, their scarves knotted together, and they
+// walk clockwise round the fire, behind it and then in front of it.
+const pheras=byId('pheras'), agni=pheras.querySelector('.agni'), knot=pheras.querySelector('.knot'), scarf=knot.querySelectorAll('path'), tie=knot.querySelector('g');
+const walkers=['him','her'].map(name=>{const el=pheras.querySelector('.'+name);return {el,head:el.querySelector('.head'),looks:el.querySelectorAll('.look'),legs:el.querySelectorAll('.leg')}});
+let depthOrder='';
+function paintPheras(now){
+  const lap=now/17000*TAU-Math.PI/2, mid=lap+.2*Math.sin(2*lap);
+  walkers.forEach((w,i)=>{
+    const a=mid+(i?-.92:.92), step=now/250+i*1.4;
+    w.depth=Math.sin(a);w.s=(i?.84:.88)+.07*w.depth;
+    w.x=200+62*Math.cos(a);w.y=182+14*w.depth-Math.abs(Math.sin(step))*2.6;
+    w.el.setAttribute('transform',`translate(${w.x.toFixed(2)} ${w.y.toFixed(2)}) scale(${w.s.toFixed(3)}) rotate(${(Math.sin(step)*1.6-w.depth*1.5).toFixed(2)})`);
+    w.head.setAttribute('transform',`translate(${(-w.depth*2).toFixed(2)} -91) rotate(${(-w.depth*4+Math.sin(step*.5)*2).toFixed(2)})`);
+    w.looks.forEach(el=>el.setAttribute('transform',`translate(${(-w.depth*3.4).toFixed(2)} 0)`));
+    w.legs.forEach((el,n)=>el.setAttribute('transform',`translate(${(-w.depth*Math.cos(step+n*Math.PI)*3).toFixed(2)} ${(-Math.max(0,Math.sin(step+n*Math.PI))*5).toFixed(2)})`));
+  });
+  const [him,her]=walkers, lean=Math.max(-1,Math.min(1,(her.x-him.x)/40));
+  const x1=him.x+lean*20*him.s, y1=him.y-27*him.s, x2=her.x-lean*24*her.s, y2=her.y-27*her.s;
+  const mx=(x1+x2)/2, my=(y1+y2)/2+17+Math.sin(now/480)*2;
+  scarf[0].setAttribute('d',`M${x1.toFixed(1)} ${y1.toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`);
+  scarf[1].setAttribute('d',scarf[0].getAttribute('d'));
+  tie.setAttribute('transform',`translate(${mx.toFixed(1)} ${((y1+y2)/4+my/2).toFixed(1)}) rotate(${(Math.sin(now/480)*7).toFixed(1)})`);
+  const order=[[him.depth,him.el],[her.depth,her.el],[(him.depth+her.depth)/2+.01,knot],[0,agni]].sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
+  const key=order.map(el=>el.getAttribute('class')).join();
+  if(key===depthOrder)return;
+  depthOrder=key;
+  const fire=order.indexOf(agni);
+  order.forEach((el,i)=>{if(i<fire)pheras.insertBefore(el,agni);else if(i>fire)pheras.append(el)});
+}
+paintPheras(0);
 function paintMagic(at,now){
   const time=calm.matches?4000:now, night=nightAt(at);
+  const closing=active===scenes.length-1&&scenes[active].classList.contains('onstage')&&!story.inert&&!reading&&!calm.matches;
   turn++;
+  if(!calm.matches&&(!light||turn%2)&&scenes[4].classList.contains('onstage'))paintPheras(now);
   // The lines and the light spots share one canvas, so they are drawn together.
   if(!light||turn%2||at%1){
     paintLines(at,time);
     paintFlecks(night,time);
+    const age=(now-enteredAt-GRAND)/1000;
+    if(closing&&age>0&&age<CLIMB+BLOOM)paintGrand(age);
   }
   if((!light||turn%2===0)&&scenes[3].classList.contains('onstage'))paintBall(time);
   tilt=tilt.map((v,i)=>v+(tiltTo[i]-v)*.08);
@@ -440,11 +522,11 @@ function paintMagic(at,now){
     templeLayer.style.translate=`${(tilt[0]*5).toFixed(1)}px 0`;
   }
   party(now);
-  // Fireworks greet the closing scene, then return every so often.
-  if(active===scenes.length-1&&!story.inert&&!reading&&!calm.matches&&now-enteredAt>700&&now>celebrated){
+  // Smaller ones follow the grand firework and keep the sky busy.
+  if(closing&&now-enteredAt>2700&&now>celebrated){
     const [x,y,tone]=bursts[burst++%bursts.length];
-    celebrated=now+(now-enteredAt<4200?520:2600);
-    firework(wide*x,tall*y,tone);
+    celebrated=now+(light?1200:480+Math.random()*320);
+    firework(wide*(x+Math.random()*.06-.03),tall*(y+Math.random()*.03-.015),tone,.75+Math.random()*.45);
   }
 }
 
