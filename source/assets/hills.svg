@@ -1,4 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1080 240" width="1080" height="240" preserveAspectRatio="none">
-<defs>
-<linearGradient id="a" x2="0" y2="1"><stop stop-color="#c99a80" stop-opacity=".55"/><stop offset="1" stop-color="#e9c3a2" stop-opacity=".25"/></linearGradient>
-</defs><path d="M0 240V120Q110 10 247 74T467 128T696 96T932 40L1080 18V240Z" fill="url(#a)"/><path d="M0 240V74Q137 40 354 150T769 140T1080 95V240Z" fill="#9a9b80" opacity=".3"/></svg>
